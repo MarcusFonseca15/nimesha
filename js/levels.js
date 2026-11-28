@@ -43,21 +43,46 @@ const LevelManager = {
         const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
         const pixels = imgData.data;
 
+        //Hex to RGB
+        const paletteTargets = Object.keys(colorMap).map(hexKey => {
+            const r = parseInt(hexKey.slice(1, 3), 16);
+            const g = parseInt(hexKey.slice(3, 5), 16);
+            const b = parseInt(hexKey.slice(5, 7), 16);
+            
+            const targetHex = colorMap[hexKey];
+            const targetR = parseInt(targetHex.slice(1, 3), 16);
+            const targetG = parseInt(targetHex.slice(3, 5), 16);
+            const targetB = parseInt(targetHex.slice(5, 7), 16);
+
+            return { r, g, b, targetR, targetG, targetB };
+        });
+
         for (let i = 0; i < pixels.length; i += 4) {
-            if (pixels[i + 3] === 0) continue; //pula pixel transparente
+            const alpha = pixels[i + 3];
+            if (alpha === 0) continue; //pula pixels transparentes
 
-            //RGB to HEX
-        const r = pixels[i].toString(16).padStart(2, '0');
-        const g = pixels[i + 1].toString(16).padStart(2, '0');
-        const b = pixels[i + 2].toString(16).padStart(2, '0');
+            const pr = pixels[i];
+            const pg = pixels[i + 1];
+            const pb = pixels[i + 2];
 
-        const hex = `#${r}${g}${b}`;
+            let closestMatch = null;
+            let minDistance = Infinity;
 
-            if (colorMap[hex]) {
-                const targetColor = colorMap[hex];
-                pixels[i]     = parseInt(targetColor.slice(1, 3), 16);
-                pixels[i + 1] = parseInt(targetColor.slice(3, 5), 16);
-                pixels[i + 2] = parseInt(targetColor.slice(5, 7), 16);
+            for (const item of paletteTargets) {
+                //Distância Euclidiana de cor
+                const dist = Math.abs(pr - item.r) + Math.abs(pg - item.g) + Math.abs(pb - item.b);
+                
+                // tolerância de 15 tons de variação
+                if (dist < minDistance && dist <= 15) {
+                    minDistance = dist;
+                    closestMatch = item;
+                }
+            }
+
+            if (closestMatch) {
+                pixels[i]     = closestMatch.targetR;
+                pixels[i + 1] = closestMatch.targetG;
+                pixels[i + 2] = closestMatch.targetB;
             }
         }
 
