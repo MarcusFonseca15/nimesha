@@ -1,21 +1,73 @@
+// Mapas de Cores
+const PALETTES = {
+    yellow: {
+        '#ffffff': '#fff275', // Luz
+        '#cccccc': '#e1b12c', // Base
+        '#888888': '#e59500', // Sombra
+        '#444444': '#2f3640'  // Contorno
+    },
+    blue: {
+        '#ffffff': '#ddf8ff', // Luz
+        '#cccccc': '#2e86de', // Base
+        '#888888': '#6147e2', // Sombra
+        '#444444': '#100b3d'  // Contorno
+    }
+};
+
 const LevelManager = {
     currentLevelData: null,
     currentLevelIndex: 1,
     totalLevels: 5,
     renderTileSize: 48, //16px * 3 = 48px na tela
-    tileImages: {},
+
+    // CACHE DE SPRITES JÁ PROCESSADOS
+    tileCache: {
+        yellow: {},
+        blue: {}
+    },
+    
     tilesLoadedCount: 0,
     totalTilesToLoad: 0,
     isLoaded: false,
 
-    world: {
-        width: 0,
-        height: 0
+    world:{width: 0, height: 0},
+
+    //Manipular paleta da img
+    processPalette(img, colorMap) {
+        const canvas = document.createElement('canvas');
+        canvas.width = img.width;
+        canvas.height = img.height;
+        const ctx = canvas.getContext('2d');
+
+        ctx.drawImage(img, 0, 0);
+        const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        const pixels = imgData.data;
+
+        for (let i = 0; i < pixels.length; i += 4) {
+            if (pixels[i + 3] === 0) continue; //pula pixel transparente
+
+            //RGB to HEX
+        const r = pixels[i].toString(16).padStart(2, '0');
+        const g = pixels[i + 1].toString(16).padStart(2, '0');
+        const b = pixels[i + 2].toString(16).padStart(2, '0');
+
+        const hex = `#${r}${g}${b}`;
+
+            if (colorMap[hex]) {
+                const targetColor = colorMap[hex];
+                pixels[i]     = parseInt(targetColor.slice(1, 3), 16);
+                pixels[i + 1] = parseInt(targetColor.slice(3, 5), 16);
+                pixels[i + 2] = parseInt(targetColor.slice(5, 7), 16);
+            }
+        }
+
+        ctx.putImageData(imgData, 0, 0);
+        return canvas;
     },
 
     //carregar sprites do JSON
     initTiles(jsonBlocos, onComplete) {
-        this.tileImages = {};
+    this.tileCache = { yellow: {}, blue: {} };
         this.tilesLoadedCount = 0;
 
         // Filtra glifos únicos do JSON
@@ -33,7 +85,10 @@ const LevelManager = {
             img.src = `assets/tiles/${glifo}.png`;
 
             img.onload = () => {
-                this.tileImages[glifo] = img;
+                //Gera e salva no cache as 2 versões coloridas na memória
+                this.tileCache.yellow[glifo] = this.processPalette(img, PALETTES.yellow);
+                this.tileCache.blue[glifo]   = this.processPalette(img, PALETTES.blue);
+
                 this.tilesLoadedCount++;
                 if (this.tilesLoadedCount === this.totalTilesToLoad) {
                     this.isLoaded = true;
@@ -104,6 +159,11 @@ const LevelManager = {
         if (!this.currentLevelData) return;
 
         const mapGrid = isDreamWorld ? this.currentLevelData.dimensaoB : this.currentLevelData.dimensaoA;
+        const currentCache = isDreamWorld ? this.tileCache.blue : this.tileCache.yellow;
+
+        //COR DO CHÃO PARA OBJETOS FUNDO TRANSPARENTE QUE FICAM NO CHAÕ
+        const floorInfo = this.currentLevelData.blocos.find(b => b.categoria === 'floor');
+        const floorSprite = floorInfo ? currentCache[floorInfo.glifo] : null;
 
         ctx.imageSmoothingEnabled = false;
 
@@ -112,14 +172,22 @@ const LevelManager = {
                 const charAtPos = mapGrid[y][x];
                 const blocoInfo = this.currentLevelData.blocos.find(b => b.char === charAtPos);
 
-                const posX = x * this.renderTileSize;
-                const posY = y * this.renderTileSize;
-
                 if (blocoInfo) {
-                    const tileImg = this.tileImages[blocoInfo.glifo];
+                    const posX = x * this.renderTileSize;
+                    const posY = y * this.renderTileSize;
+                    const cachedSprite = currentCache[blocoInfo.glifo];
 
-                    if (tileImg && tileImg.complete && tileImg.naturalWidth !== 0) {
-                        ctx.drawImage(tileImg, posX, posY, this.renderTileSize, this.renderTileSize);
+                    if (blocoInfo.categoria === 'object' || blocoInfo.categoria === 'hazard') {
+                        if (floorSprite) {
+                            ctx.drawImage(floorSprite, posX, posY, this.renderTileSize, this.renderTileSize);
+                        } else if (floorInfo) {
+                            ctx.fillStyle = floorInfo.cor;
+                            ctx.fillRect(posX, posY, this.renderTileSize, this.renderTileSize);
+                        }
+                    }
+
+                    if (cachedSprite) {
+                        ctx.drawImage(cachedSprite, posX, posY, this.renderTileSize, this.renderTileSize);
                     } else {
                         //FALLBACK DE COR
                         ctx.fillStyle = blocoInfo.cor;
