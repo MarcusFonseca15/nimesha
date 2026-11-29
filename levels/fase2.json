@@ -6,126 +6,84 @@
  "altura": 26,
  "tamanhoTile": 16,
  "legenda": {
-  ".": "Chão",
-  "#": "Parede sólida",
-  "r": "Parede rachada",
-  " ": "Abismo / vazio",
-  "^": "Espinhos",
-  "L": "Lanterna",
-  "c": "Placa de pressão",
-  "k": "Cristal / chave",
-  "d": "Portão fechado",
-  "D": "Saída"
+  ".": "floor",
+  "#": "wall",
+  "r": "crack",
+  " ": "void",
+  "^": "spikes",
+  "L": "lamp",
+  "c": "plate",
+  "k": "gem",
+  "d": "gate",
+  "D": "exit"
  },
  "blocos": [
   {
    "char": ".",
-   "nome": "Chão",
+   "nome": "floor",
    "cor": "#92959a",
    "categoria": "floor",
    "glifo": "floor"
   },
   {
    "char": "#",
-   "nome": "Parede sólida",
+   "nome": "wall",
    "cor": "#7a4c2c",
    "categoria": "solid",
    "glifo": "wall"
   },
   {
    "char": "r",
-   "nome": "Parede rachada",
+   "nome": "crack",
    "cor": "#7a4c2c",
    "categoria": "solid",
    "glifo": "crack"
   },
   {
-   "char": "g",
-   "nome": "Vidro (bloqueia, deixa ver)",
-   "cor": "#bee1f0",
-   "categoria": "solid",
-   "glifo": "glass"
-  },
-  {
    "char": " ",
-   "nome": "Abismo / vazio",
+   "nome": "void",
    "cor": "#121318",
    "categoria": "void",
    "glifo": "void"
   },
   {
-   "char": "=",
-   "nome": "Trilho de plataforma",
-   "cor": "#f0c419",
-   "categoria": "void",
-   "glifo": "rail"
-  },
-  {
    "char": "^",
-   "nome": "Espinhos",
+   "nome": "spikes",
    "cor": "#d63031",
    "categoria": "hazard",
    "glifo": "spikes"
   },
   {
    "char": "L",
-   "nome": "Lanterna",
+   "nome": "lamp",
    "cor": "#ff9f1a",
    "categoria": "object",
    "glifo": "lamp"
   },
   {
-   "char": "l",
-   "nome": "Lanterna frágil",
-   "cor": "#ff9f1a",
-   "categoria": "object",
-   "glifo": "lampx"
-  },
-  {
-   "char": "F",
-   "nome": "Fogueira",
-   "cor": "#ff4d1a",
-   "categoria": "hazard",
-   "glifo": "fire"
-  },
-  {
-   "char": "S",
-   "nome": "Espada / item",
-   "cor": "#22d3e6",
-   "categoria": "object",
-   "glifo": "sword"
-  },
-  {
-   "char": "C",
-   "nome": "Alavanca",
-   "cor": "#22d3e6",
-   "categoria": "object",
-   "glifo": "lever"
-  },
-  {
    "char": "c",
-   "nome": "Placa de pressão",
+   "nome": "plate",
    "cor": "#22d3e6",
    "categoria": "object",
    "glifo": "plate"
   },
   {
    "char": "k",
-   "nome": "Cristal / chave",
+   "nome": "gem",
    "cor": "#22d3e6",
    "categoria": "object",
    "glifo": "gem"
   },
   {
    "char": "d",
-   "nome": "Portão fechado",
+   "nome": "gate",
    "cor": "#1a7846",
    "categoria": "solid",
    "glifo": "gate"
   },
   {
    "char": "D",
-   "nome": "Saída",
+   "nome": "exit",
    "cor": "#2ecc71",
    "categoria": "object",
    "glifo": "exit"

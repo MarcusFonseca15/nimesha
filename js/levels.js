@@ -25,10 +25,14 @@ const LevelManager = {
         yellow: {},
         blue: {}
     },
-    
+
     tilesLoadedCount: 0,
     totalTilesToLoad: 0,
     isLoaded: false,
+
+    /////////
+    debug: true,
+    debugTiles: [],//tiles testados no frame atual
 
     world:{width: 0, height: 0},
 
@@ -92,7 +96,7 @@ const LevelManager = {
 
     //carregar sprites do JSON
     initTiles(jsonBlocos, onComplete) {
-    this.tileCache = { yellow: {}, blue: {} };
+        this.tileCache = { yellow: {}, blue: {} };
         this.tilesLoadedCount = 0;
 
         // Filtra glifos únicos do JSON
@@ -162,21 +166,60 @@ const LevelManager = {
     },
 
     //COLISAO
-    isSolidAt(pixelX, pixelY, isDreamWorld) {
-        if (!this.currentLevelData) return false;
+    isAABBCollision(boundsA, boundsB){
+        const AisRight = boundsA.x >= boundsB.x + boundsB.width;
+        const AisLeft  = boundsA.x + boundsA.width <= boundsB.x;
+        const AisAbove = boundsA.y + boundsA.height <= boundsB.y;
+        const AisBelow = boundsA.y >= boundsB.y + boundsB.height;
 
-        const tileX = Math.floor(pixelX / this.renderTileSize);
-        const tileY = Math.floor(pixelY / this.renderTileSize);
+        return !(AisRight || AisLeft || AisAbove || AisBelow);
+    },
 
-        if (tileX < 0 || tileX >= this.currentLevelData.largura || tileY < 0 || tileY >= this.currentLevelData.altura) {
-            return true;
-        }
+    checkMapCollision(bounds, isDreamWorld) {
+        if(!this.currentLevelData) return false;
 
         const mapGrid = isDreamWorld ? this.currentLevelData.dimensaoB : this.currentLevelData.dimensaoA;
-        const charAtPos = mapGrid[tileY][tileX];
-        const blocoInfo = this.currentLevelData.blocos.find(b => b.char === charAtPos);
 
-        return blocoInfo ? (blocoInfo.categoria === 'solid' || blocoInfo.categoria === 'void') : false;
+        const startTileX = Math.floor(bounds.x / this.renderTileSize);
+        const endTileX = Math.floor((bounds.x + bounds.width - 1) / this.renderTileSize);
+        const startTileY = Math.floor(bounds.y / this.renderTileSize);
+        const endTileY = Math.floor((bounds.y + bounds.height - 1) / this.renderTileSize);
+
+        let hasCollision = false;
+
+        for (let tileY = startTileY; tileY <= endTileY; tileY++){
+            for(let tileX = startTileX; tileX <= endTileX; tileX++){
+                if (tileX < 0 || tileX >= this.currentLevelData.largura || tileY < 0 || tileY >= this.currentLevelData.altura) {
+                    hasCollision = true;
+                    continue;
+                }
+
+                const charAtPos = mapGrid[tileY][tileX];
+                const blocoInfo = this.currentLevelData.blocos.find(b => b.char === charAtPos);
+
+                const isSolid = blocoInfo && (
+                    blocoInfo.categoria === 'solid' || blocoInfo.categoria === 'void'
+                );
+
+                const tileBounds = {
+                    x: tileX * this.renderTileSize,
+                    y: tileY * this.renderTileSize,
+                    width: this.renderTileSize,
+                    height: this.renderTileSize
+                };
+
+                // (debug) caixa no tile sólido que colide com a AABB
+                if (this.debug && isSolid && this.isAABBCollision(bounds, tileBounds)) {
+                    this.debugTiles.push(tileBounds);
+                }
+
+                if (isSolid && this.isAABBCollision(bounds, tileBounds)){
+                    hasCollision = true;
+                }
+            }
+        }
+
+        return hasCollision;
     },
 
     //RENDERIZAR MAPA DA DIMENSÃO ATIVA
@@ -220,6 +263,18 @@ const LevelManager = {
                     }
                 }
             }
+        }
+
+        // (debug) desenha os tiles sólidos que colidiram com a AABB após pintar o mapa
+        if (this.debug && this.debugTiles.length > 0) {
+            ctx.save();
+            ctx.strokeStyle = 'rgba(255, 0, 0, 0.85)';
+            ctx.lineWidth = 2;
+            for (const tileBounds of this.debugTiles) {
+                ctx.strokeRect(tileBounds.x, tileBounds.y, tileBounds.width, tileBounds.height);
+            }
+            ctx.restore();
+            this.debugTiles = []; // Limpa para o próximo frame
         }
     }
 };

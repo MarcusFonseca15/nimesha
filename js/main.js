@@ -152,7 +152,7 @@ function gameLoop(timestamp) {
     lastFrameTime = timestamp;
 
     if (gameState === GAME_STATE.PLAYING) {
-        player.update(deltaTime, keys, WORLD.width, WORLD.height);
+        player.update(deltaTime, keys, WORLD.width, WORLD.height, isDreamWorld, ctx);
 
         enemies.forEach(enemy => enemy.update(deltaTime, player, isDreamWorld));
 

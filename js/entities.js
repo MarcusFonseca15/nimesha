@@ -15,7 +15,12 @@ class Player {
         this.animationTimer = 0;
     }
 
-    update(deltaTime, keys, worldWidth, worldHeight) {
+    getBoundingBox(targetX, targetY){
+        return { x: targetX, y: targetY, width: this.size, height: this.size};
+    }
+
+
+    update(deltaTime, keys, worldWidth, worldHeight, isDreamWorld, ctx) {
         //direção (anula direçao oposta ao msm tempo com Boolean)
         let moveX = Number(Boolean(keys.KeyD)) - Number(Boolean(keys.KeyA));
         let moveY = Number(Boolean(keys.KeyS)) - Number(Boolean(keys.KeyW));
@@ -28,19 +33,32 @@ class Player {
             this.direction.x = moveX;
             this.direction.y = moveY;
         }
-        //posicao atual + direçao x vel x tempo
-        const nextX = Math.max(0, Math.min(
-            worldWidth - this.size,
-            this.x + moveX * this.speed * deltaTime
-        ));
-        const nextY = Math.max(0, Math.min(
-            worldHeight - this.size,
-            this.y + moveY * this.speed * deltaTime
-        ));
-        this.isMoving = nextX !== this.x || nextY !== this.y;
-        this.x = nextX;
-        this.y = nextY;
 
+        const stepX = moveX * this.speed * deltaTime;
+        const stepY = moveY * this.speed * deltaTime;
+
+        let nextX = this.x + stepX;
+        let nextY = this.y + stepY;
+
+        //Limite da borda do mundo
+        nextX = Math.max(0, Math.min(worldWidth - this.size, nextX));
+        nextY = Math.max(0, Math.min(worldHeight - this.size, nextY));
+
+        //COLISÃO EM X
+        const boundsX = this.getBoundingBox(nextX, this.y);
+        if (!LevelManager.checkMapCollision(boundsX, isDreamWorld)){
+            this.x = nextX;
+        }
+
+        //COLISÃO EM Y
+        const boundsY = this.getBoundingBox(this.x, nextY);
+        if (!LevelManager.checkMapCollision(boundsY, isDreamWorld)){
+            this.y = nextY;
+        }
+
+        this.isMoving = (moveX !== 0 || moveY !== 0);
+
+        // ATUALIZAÇÃO DA ANIMAÇÃO DO PLAYER
         if (this.isMoving) {
             this.animationTimer += deltaTime;
             while (this.animationTimer >= PLAYER_FRAME_DURATION) {
@@ -53,7 +71,7 @@ class Player {
         }
     } //End de update
 
-   draw(ctx) {
+    draw(ctx) {
         if (this.image && this.image.complete && this.image.naturalWidth > 0) {
             ctx.save();
             ctx.imageSmoothingEnabled = false;
@@ -105,7 +123,7 @@ class Enemy {
         this.state = 'patrolling';
     }
 
-    update(deltaTime, player, isDreamWorld) {
+    update(deltaTime, player, isDreamWorld, ctx) {
         // Checa se o inimigo deve atuar na dimensão atual
         const currentDimension = isDreamWorld ? 'blue' : 'yellow';
         const isActiveInDimension = (this.dimension === 'both') || (this.dimension === currentDimension);
