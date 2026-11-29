@@ -29,7 +29,7 @@ class Player {
     }
 
 
-    update(deltaTime, keys, worldWidth, worldHeight, isDreamWorld, ctx) {
+    update(deltaTime, keys, worldWidth, worldHeight, isDreamWorld) {
         //direção (anula direçao oposta ao msm tempo com Boolean)
         let moveX = Number(Boolean(keys.KeyD)) - Number(Boolean(keys.KeyA));
         let moveY = Number(Boolean(keys.KeyS)) - Number(Boolean(keys.KeyW));
@@ -65,6 +65,9 @@ class Player {
             this.y = nextY;
         }
 
+        const bounds = this.getBoundingBox(this.x, this.y);
+        LevelManager.checkAutoTriggers(bounds, isDreamWorld);
+        
         this.isMoving = (moveX !== 0 || moveY !== 0);
 
         // ATUALIZAÇÃO DA ANIMAÇÃO DO PLAYER

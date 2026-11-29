@@ -186,6 +186,12 @@ window.addEventListener('keydown', (event) => {
         }
     }
 
+    //INTERAGIR COM OBJETO
+    if (event.code = 'KeyE' && !event.repeat && gameState === GAME_STATE.PLAYING){
+        const playerBounds = player.getBoundingBox(player.x, player.y);
+        LevelManager.checkManualInteraction(playerBounds, isDreamWorld);
+    }
+    
     //Pause e impede repetir enqt pressiona
     if (event.code === 'KeyP' && !event.repeat) {
         togglePause();

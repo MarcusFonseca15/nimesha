@@ -13,6 +13,8 @@ const PALETTES = {
         '#444444': '#100b3d'  // Contorno
     }
 };
+const AUTOMATIC_GLIPHS = ['^', 'k', 'c', 'D'];
+const INTERACT_GLIPHS = ['C', 'S'];
 
 const LevelManager = {
     currentLevelData: null,
@@ -175,6 +177,96 @@ const LevelManager = {
         return !(AisRight || AisLeft || AisAbove || AisBelow);
     },
 
+    //OBJETOS GATILHO DE COLISÃO AUTOMÁTICA
+    checkAutoTriggers(playerBounds, isDreamWorld){
+        if(!this.currentLevelData) return;
+
+        const mapGrid = isDreamWorld ? this.currentLevelData.dimensaoB:this.currentLevelData.dimensaoA;
+
+        const startTileX = Math.floor(playerBounds.x / this.renderTileSize);
+        const endTileX = Math.floor((playerBounds.x + playerBounds.width - 1) / this.renderTileSize);
+        const startTileY = Math.floor(playerBounds.y / this.renderTileSize);
+        const endTileY = Math.floor((playerBounds.y + playerBounds.height - 1) / this.renderTileSize);
+
+        for (let tileY = startTileY; tileY <= endTileY; tileY++) {
+            for (let tileX = startTileX; tileX <= endTileX; tileX++) {
+                if (tileX < 0 || tileX >= this.currentLevelData.largura || tileY < 0 || tileY >= this.currentLevelData.altura) {
+                    continue;
+                }
+            const charAtPos = mapGrid[tileY][tileX];
+                const blocoInfo = this.currentLevelData.blocos.find(b => b.char === charAtPos);
+
+                if (blocoInfo && AUTOMATIC_GLIPHS.includes(blocoInfo.glifo)) {
+                    const tileBounds = {
+                        x: tileX * this.renderTileSize,
+                        y: tileY * this.renderTileSize,
+                        width: this.renderTileSize,
+                        height: this.renderTileSize
+                    };
+
+                    if (this.isAABBCollision(playerBounds, tileBounds)) {
+                        this.handleObjectEffect(blocoInfo.glifo, tileX, tileY, isDreamWorld);
+                    }
+                }
+            }
+        }
+    },
+
+    //OBJETOS DE INTERAÇÃO MANUAL (BOTAO DE AÇÃO)
+    checkManualInteraction(playerBounds, isDreamWorld) {
+        if (!this.currentLevelData) return false;
+
+        const mapGrid = isDreamWorld ? this.currentLevelData.dimensaoB : this.currentLevelData.dimensaoA;
+
+        // Expande levemente a bounding box para permitir interagir estando rente ao objeto
+        const interactBounds = {
+            x: playerBounds.x - 4,
+            y: playerBounds.y - 4,
+            width: playerBounds.width + 8,
+            height: playerBounds.height + 8
+        };
+
+        const startTileX = Math.floor(interactBounds.x / this.renderTileSize);
+        const endTileX = Math.floor((interactBounds.x + interactBounds.width - 1) / this.renderTileSize);
+        const startTileY = Math.floor(interactBounds.y / this.renderTileSize);
+        const endTileY = Math.floor((interactBounds.y + interactBounds.height - 1) / this.renderTileSize);
+
+        for (let tileY = startTileY; tileY <= endTileY; tileY++) {
+            for (let tileX = startTileX; tileX <= endTileX; tileX++) {
+                if (tileX < 0 || tileX >= this.currentLevelData.largura || tileY < 0 || tileY >= this.currentLevelData.altura) {
+                    continue;
+                }
+
+                const charAtPos = mapGrid[tileY][tileX];
+                const blocoInfo = this.currentLevelData.blocos.find(b => b.char === charAtPos);
+
+                if (blocoInfo && MANUAL_INTERACT_GLIPHS.includes(blocoInfo.glifo)) {
+                    const tileBounds = {
+                        x: tileX * this.renderTileSize,
+                        y: tileY * this.renderTileSize,
+                        width: this.renderTileSize,
+                        height: this.renderTileSize
+                    };
+
+                    if (this.isAABBCollision(interactBounds, tileBounds)) {
+                        this.handleObjectEffect(blocoInfo.glifo, tileX, tileY, isDreamWorld);
+                        return true; //Interagiu com sucesso
+                    }
+                }
+            }
+        }
+
+        return false;
+    },
+
+    //TROCAR OBJETO
+    setTileAt(tileX, tileY, newChar, isDreamWorld) {
+        if (!this.currentLevelData) return;
+        const gridKey = isDreamWorld ? 'dimensaoB' : 'dimensaoA';
+        const row = this.currentLevelData[gridKey][tileY];
+        this.currentLevelData[gridKey][tileY] = row.substring(0, tileX) + newChar + row.substring(tileX + 1);
+    },
+
     checkMapCollision(bounds, isDreamWorld) {
         if(!this.currentLevelData) return false;
 
@@ -220,6 +312,42 @@ const LevelManager = {
         }
 
         return hasCollision;
+    },
+
+    //--------------EFEITOS DE OBJETOS -------------------
+    handleObjectEffect(glifo, tileX, tileY, isDreamWorld) {
+        switch (glifo) {
+            // AUTOMÁTICOS
+            case 'spikes':
+                //DANO
+                break;
+
+            case 'gem':
+                //cristalCount++
+                //Remover cristal e transofrma em chão .
+                this.setTileAt(tileX, tileY, '.', isDreamWorld);
+                break;
+
+            case 'plate':
+                //abrir portao temporariamente
+                break;
+
+            case 'exit':
+                //avançar fase
+                break;
+
+            case 'lever':
+                //alternar estado
+                //abrir portão 'd'
+                break;
+
+            case 'sword':
+                //equipar espada
+                //remover espada e trasngorma em chao
+                // this.setTileAt(tileX, tileY, '.', isDreamWorld);
+                break;
+        }
+            
     },
 
     //RENDERIZAR MAPA DA DIMENSÃO ATIVA
