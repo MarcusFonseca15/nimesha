@@ -16,7 +16,16 @@ class Player {
     }
 
     getBoundingBox(targetX, targetY){
-        return { x: targetX, y: targetY, width: this.size, height: this.size};
+        //caixa de colisao reduzida manualmente
+        const width = this.size * 0.6;
+        const height = this.size * 0.3;
+
+        return {
+            x: targetX + (this.size - width) / 2,
+            y: targetY + this.size - height,
+            width,
+            height
+        };
     }
 
 
