@@ -183,6 +183,9 @@ window.addEventListener('keydown', (event) => {
 
         if(!event.repeat && gameState === GAME_STATE.PLAYING) {
             isDreamWorld = !isDreamWorld;
+            SoundManager.sfx('blink');
+
+            SoundManager.swapDimensionMusic(isDreamWorld);
         }
     }
 
@@ -191,7 +194,7 @@ window.addEventListener('keydown', (event) => {
         const playerBounds = player.getBoundingBox(player.x, player.y);
         LevelManager.checkManualInteraction(playerBounds, isDreamWorld);
     }
-    
+
     //Pause e impede repetir enqt pressiona
     if (event.code === 'KeyP' && !event.repeat) {
         togglePause();
@@ -230,7 +233,10 @@ canvas.addEventListener('click', (event) => {
             { x: screenX, y: screenY },
             activeButtons,
             {
-                onStart: () => { gameState = GAME_STATE.PLAYING; },
+                onStart: () => {
+                    gameState = GAME_STATE.PLAYING;
+                    SoundManager.startBGM();
+                },
                 onToggleInput: () => {
                     configInput = configInput === 'space' ? 'blink' : 'space';
                 }

@@ -320,6 +320,8 @@ const LevelManager = {
             // AUTOMÁTICOS
             case 'spikes':
                 //DANO
+                SoundManager.sfx('damage');
+                //player.takeHazardDamage(0.016);
                 break;
 
             case 'gem':
@@ -327,6 +329,7 @@ const LevelManager = {
                 //Remover cristal e transforma em chão.
                 const floorInfo = this.currentLevelData.blocos.find(b => b.categoria === 'floor');
                 this.setTileAt(tileX, tileY, floorInfo.char, isDreamWorld);
+                SoundManager.sfx('gem_collect');
                 break;
 
             case 'plate':
