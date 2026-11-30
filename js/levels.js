@@ -13,8 +13,8 @@ const PALETTES = {
         '#444444': '#100b3d'  // Contorno
     }
 };
-const AUTOMATIC_GLIPHS = ['^', 'k', 'c', 'D'];
-const INTERACT_GLIPHS = ['C', 'S'];
+const AUTOMATIC_SYMBOLS = ['spikes', 'gem', 'plate', 'exit'];
+const INTERACT_SYMBOLS = ['lever', 'sword'];
 
 const LevelManager = {
     currentLevelData: null,
@@ -101,9 +101,9 @@ const LevelManager = {
         this.tileCache = { yellow: {}, blue: {} };
         this.tilesLoadedCount = 0;
 
-        // Filtra glifos únicos do JSON
-        const uniqueGlifos = [...new Set(jsonBlocos.map(b => b.glifo))];
-        this.totalTilesToLoad = uniqueGlifos.length;
+        // Filtra símbolos únicos do JSON
+        const uniqueSymbols = [...new Set(jsonBlocos.map(b => b.glifo))];
+        this.totalTilesToLoad = uniqueSymbols.length;
 
         if (this.totalTilesToLoad === 0) {
             this.isLoaded = true;
@@ -111,14 +111,14 @@ const LevelManager = {
             return;
         }
 
-        uniqueGlifos.forEach(glifo => {
+        uniqueSymbols.forEach(symbol => {
             const img = new Image();
-            img.src = `assets/tiles/${glifo}.png`;
+            img.src = `assets/tiles/${symbol}.png`;
 
             img.onload = () => {
                 //Gera e salva no cache as 2 versões coloridas na memória
-                this.tileCache.yellow[glifo] = this.processPalette(img, PALETTES.yellow);
-                this.tileCache.blue[glifo]   = this.processPalette(img, PALETTES.blue);
+                this.tileCache.yellow[symbol] = this.processPalette(img, PALETTES.yellow);
+                this.tileCache.blue[symbol]   = this.processPalette(img, PALETTES.blue);
 
                 this.tilesLoadedCount++;
                 if (this.tilesLoadedCount === this.totalTilesToLoad) {
@@ -196,7 +196,7 @@ const LevelManager = {
             const charAtPos = mapGrid[tileY][tileX];
                 const blocoInfo = this.currentLevelData.blocos.find(b => b.char === charAtPos);
 
-                if (blocoInfo && AUTOMATIC_GLIPHS.includes(blocoInfo.glifo)) {
+                if (blocoInfo && AUTOMATIC_SYMBOLS.includes(blocoInfo.glifo)) {
                     const tileBounds = {
                         x: tileX * this.renderTileSize,
                         y: tileY * this.renderTileSize,
@@ -205,7 +205,7 @@ const LevelManager = {
                     };
 
                     if (this.isAABBCollision(playerBounds, tileBounds)) {
-                        this.handleObjectEffect(blocoInfo.glifo, tileX, tileY, isDreamWorld);
+                        this.objectEffect(blocoInfo.glifo, tileX, tileY, isDreamWorld);
                     }
                 }
             }
@@ -240,7 +240,7 @@ const LevelManager = {
                 const charAtPos = mapGrid[tileY][tileX];
                 const blocoInfo = this.currentLevelData.blocos.find(b => b.char === charAtPos);
 
-                if (blocoInfo && MANUAL_INTERACT_GLIPHS.includes(blocoInfo.glifo)) {
+                if (blocoInfo && INTERACT_SYMBOLS.includes(blocoInfo.glifo)) {
                     const tileBounds = {
                         x: tileX * this.renderTileSize,
                         y: tileY * this.renderTileSize,
@@ -249,7 +249,7 @@ const LevelManager = {
                     };
 
                     if (this.isAABBCollision(interactBounds, tileBounds)) {
-                        this.handleObjectEffect(blocoInfo.glifo, tileX, tileY, isDreamWorld);
+                        this.objectEffect(blocoInfo.glifo, tileX, tileY, isDreamWorld);
                         return true; //Interagiu com sucesso
                     }
                 }
@@ -315,8 +315,8 @@ const LevelManager = {
     },
 
     //--------------EFEITOS DE OBJETOS -------------------
-    handleObjectEffect(glifo, tileX, tileY, isDreamWorld) {
-        switch (glifo) {
+    objectEffect(symbol, tileX, tileY, isDreamWorld) {
+        switch (symbol) {
             // AUTOMÁTICOS
             case 'spikes':
                 //DANO
@@ -324,8 +324,9 @@ const LevelManager = {
 
             case 'gem':
                 //cristalCount++
-                //Remover cristal e transofrma em chão .
-                this.setTileAt(tileX, tileY, '.', isDreamWorld);
+                //Remover cristal e transforma em chão.
+                const floorInfo = this.currentLevelData.blocos.find(b => b.categoria === 'floor');
+                this.setTileAt(tileX, tileY, floorInfo.char, isDreamWorld);
                 break;
 
             case 'plate':
