@@ -21,7 +21,7 @@ const SoundManager = {
 
         const sfxFiles = {
             'gem_collect': 'assets/sounds/gem_collect.wav',
-            'damage': 'assets/sounds/damage.mp3',
+            'damage': 'assets/sounds/damage.wav',
             'blink': 'assets/sounds/blink.wav',
             //pegar espada
             //atacar

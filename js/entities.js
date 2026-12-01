@@ -13,6 +13,11 @@ class Player {
         this.isMoving = false;
         this.animationFrame = 0;
         this.animationTimer = 0;
+
+        this.hp = 3;
+        this.maxHp = 3;
+        this.hitCooldownTimer = 0; //1min
+        this.regeneraTimer = 0; //1min
     }
 
     getBoundingBox(targetX, targetY){
@@ -26,6 +31,14 @@ class Player {
             width,
             height
         };
+    }
+
+    takeDamage(amount){
+        if (this.hitCooldownTimer <=0){
+            this.hp = Math.max(0, this.hp - amount);
+            this.hitCooldownTimer = 1.0; //bloqueia por 1seg
+            SoundManager.sfx('damage');
+        }
     }
 
 
@@ -67,10 +80,26 @@ class Player {
 
         const bounds = this.getBoundingBox(this.x, this.y);
         LevelManager.checkAutoTriggers(bounds, isDreamWorld);
-        
+
         this.isMoving = (moveX !== 0 || moveY !== 0);
 
-        // ATUALIZAÇÃO DA ANIMAÇÃO DO PLAYER
+        //TIMERS DE VIDA --------------
+        if(this.hitCooldownTimer > 0){
+            this.hitCooldownTimer -= deltaTime;
+        }
+
+        //Renegerar de 1min
+        if(this.hp < this.maxHp){
+            this.regeneraTimer += deltaTime;
+            if(this.regeneraTimer>=60.0){
+                this.hp = Math.min(this.maxHp, thismhp + 1);
+                this.regeneraTimer=0;
+            } else {
+                this.regeneraTimer=0; //zerar timer cm HP full
+            }
+        }
+
+        // ATUALIZAÇÃO DA ANIMAÇÃO DO PLAYER ------------
         if (this.isMoving) {
             this.animationTimer += deltaTime;
             while (this.animationTimer >= PLAYER_FRAME_DURATION) {
