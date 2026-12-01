@@ -165,6 +165,8 @@ class Enemy {
         this.state = 'patrolling';
         this.detectionRadius = options.detectionRadius || 180;
         this.isAlive = true;
+        this.playerContactTimer = 0;
+        this.isTouchingPlayer = false;
     }
 
     takeDamage(amount){
@@ -178,7 +180,7 @@ class Enemy {
         }
     }
 
-    checkPlayerCollision(player) {
+    checkPlayerCollision(player, deltaTime) {
         if (!this.isAlive) return;
 
         const enemyBounds = {
@@ -189,7 +191,22 @@ class Enemy {
         };
         const playerBounds = player.getBoundingBox(player.x, player.y);
 
-        if (LevelManager.isAABBCollision(enemyBounds, playerBounds)) {
+        if (!LevelManager.isAABBCollision(enemyBounds, playerBounds)) {
+            this.isTouchingPlayer = false;
+            this.playerContactTimer = 0;
+            return;
+        }
+
+        if (!this.isTouchingPlayer) {
+            this.isTouchingPlayer = true;
+            this.playerContactTimer = 0;
+            player.takeDamage(this.atk);
+            return;
+        }
+
+        this.playerContactTimer += deltaTime;
+        if (this.playerContactTimer >= 1) {
+            this.playerContactTimer %= 1;
             player.takeDamage(this.atk);
         }
 
@@ -307,7 +324,7 @@ class Enemy {
         }
 
         LevelManager.suffocation(this, isDreamWorld, deltaTime);
-        this.checkPlayerCollision(player);
+        this.checkPlayerCollision(player, deltaTime);
     } // End de update
 
     draw(ctx, isDreamWorld) {
