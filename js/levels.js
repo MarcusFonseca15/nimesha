@@ -419,14 +419,14 @@ const LevelManager = {
     },
 
     //OBJETOS DE INTERAÇÃO MANUAL (BOTAO DE AÇÃO)
-    //onlyCheck = true: só diz se tem algo pra interagir (usado pro aviso "Press E"), sem ativar
+    //onlyCheck so checa se tem algo perto (pro aviso da tecla E), nao ativa
     checkManualInteraction(playerBounds, isDreamWorld, onlyCheck = false) {
         if (!this.currentLevelData) return false;
 
         const mapGrid = isDreamWorld ? this.currentLevelData.dimensaoB : this.currentLevelData.dimensaoA;
 
-        // Expande a bounding box para permitir interagir estando perto do objeto
-        const range = 24; //distância de alcance em pixels (meio tile)
+        //aumenta a hitbox pra poder interagir de perto
+        const range = 24; //alcance em px
         const interactBounds = {
             x: playerBounds.x - range,
             y: playerBounds.y - range,
@@ -555,10 +555,10 @@ const LevelManager = {
                 break;
 
             case 'sword':
-                //equipar espada
+                //pega a espada
                 player.hasSword = true;
 
-                //remover espada e transforma em chão (nas duas dimensões, se ela estiver nas duas)
+                //tira a espada do mapa e vira chao
                 const floorChar = this.currentLevelData.blocos.find(b => b.categoria === 'floor').char;
                 const swordChar = isDreamWorld ? this.currentLevelData.dimensaoB[tileY][tileX] : this.currentLevelData.dimensaoA[tileY][tileX];
                 if (this.currentLevelData.dimensaoA[tileY][tileX] === swordChar) {

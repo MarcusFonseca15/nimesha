@@ -14,11 +14,11 @@ optionsImage.src = 'assets/ui/btn_options.png';
 const optionsHoverImage = new Image();
 optionsHoverImage.src = 'assets/ui/btn_options_hover.png';
 
-//true se a imagem terminou de carregar sem erro
-//tecla E (aviso de interação)
+//tecla E
 const keyEImage = new Image();
 keyEImage.src = 'assets/ui/key_e.png';
 
+//true se a imagem terminou de carregar sem erro
 function imageLoaded(img) {
     return img.complete && img.naturalWidth > 0;
 }
@@ -75,16 +75,16 @@ const UI = {
         ctx.restore();
     },
 
-    //AVISO DE INTERAÇÃO (tecla E em cima do player)
+    //TECLA E em cima do player
     drawInteractHint(ctx, x, y) {
         if (imageLoaded(keyEImage)) {
-            const size = 48; //16px * 3, mesma escala dos tiles
+            const size = 48; //16px x3 igual os tiles
             ctx.imageSmoothingEnabled = false;
             ctx.drawImage(keyEImage, x - size / 2, y - size / 2 - 10, size, size);
             return;
         }
 
-        //se a imagem não carregou, mostra o texto
+        //se a imagem nao carregar mostra texto
         const text = 'Press E';
         ctx.font = 'bold 14px sans-serif';
         ctx.textAlign = 'center';
