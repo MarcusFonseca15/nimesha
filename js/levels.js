@@ -82,7 +82,8 @@ const PALETTES = {
         '#ededed': '#f7cd7e',
         '#efefef': '#eed8c9',
         '#f2f2f2': '#ffe85d',
-        '#f4f4f4': '#f2edd1'
+        '#f4f4f4': '#f2edd1',
+        '#a8a8a8': '#c19c49'
     },
     blue: {
         '#ffffff': '#ddf8ff', // Luz
@@ -167,7 +168,8 @@ const PALETTES = {
         '#ededed': '#89aef3',
         '#efefef': '#bbbbd1',
         '#f2f2f2': '#a1d2ff',
-        '#f4f4f4': '#c3d9ed'
+        '#f4f4f4': '#c3d9ed',
+        '#a8a8a8': '#4b73b2'
     }
 };
 const AUTOMATIC_SYMBOLS = ['spikes', 'gem', 'plate', 'exit'];
@@ -259,7 +261,15 @@ const LevelManager = {
         this.tilesLoadedCount = 0;
 
         // Filtra símbolos únicos do JSON
-        const uniqueSymbols = [...new Set(jsonBlocos.map(b => b.glifo))];
+        // (blocos animados também carregam os sprites de cada quadro em "frames")
+        const allSymbols = [];
+        jsonBlocos.forEach(b => {
+            allSymbols.push(b.glifo);
+            if (b.frames) {
+                allSymbols.push(...b.frames);
+            }
+        });
+        const uniqueSymbols = [...new Set(allSymbols)];
         this.totalTilesToLoad = uniqueSymbols.length;
 
         if (this.totalTilesToLoad === 0) {
@@ -511,6 +521,19 @@ const LevelManager = {
             
     },
 
+    //ANIMAÇÃO DE TILES (ex: folhinhas)
+    //cada tile usa a posição (x, y) pra ter um atraso e uma velocidade próprios,
+    //assim os tiles iguais não ficam sincronizados
+    getAnimationFrame(bloco, x, y) {
+        const time = performance.now() / 1000; //segundos
+
+        const frameDuration = 0.18 + ((x * 7 + y * 13) % 5) * 0.04; //entre 0.18s e 0.34s por quadro
+        const delay = ((x * 31 + y * 17) % 10) / 10;                 //começa em um ponto diferente do ciclo
+
+        const frame = Math.floor(time / frameDuration + delay * bloco.frames.length) % bloco.frames.length;
+        return bloco.frames[frame];
+    },
+
     //RENDERIZAR MAPA DA DIMENSÃO ATIVA
     drawMap(ctx, isDreamWorld) {
         if (!this.currentLevelData) return;
@@ -532,7 +555,11 @@ const LevelManager = {
                 if (blocoInfo) {
                     const posX = x * this.renderTileSize;
                     const posY = y * this.renderTileSize;
-                    const cachedSprite = currentCache[blocoInfo.glifo];
+                    let glifo = blocoInfo.glifo;
+                    if (blocoInfo.frames) {
+                        glifo = this.getAnimationFrame(blocoInfo, x, y);
+                    }
+                    const cachedSprite = currentCache[glifo];
 
                     if (blocoInfo.categoria === 'object' || blocoInfo.categoria === 'hazard') {
                         if (floorSprite) {

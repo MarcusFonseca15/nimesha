@@ -2,8 +2,8 @@
  "formato": "blocagem-dimensional",
  "versao": 1,
  "nome": "fase 1: awakening ",
- "largura": 27,
- "altura": 22,
+ "largura": 40,
+ "altura": 26,
  "tamanhoTile": 16,
  "legenda": {
   ".": "floor",
@@ -40,20 +40,25 @@
   "p": "dirt_bottom3",
   "q": "dirt_bottom4",
   "s": "dirt_bottom_right",
-  "f": "flower_white",
-  "u": "flowers_small",
   "v": "leaf",
   "w": "rocks",
   "y": "sprout",
   "z": "sprout2",
-  "t": "grass_tuft",
   "T": "grass_tuft2",
   "O": "shadow_small",
   "G": "shadow_left",
   "H": "shadow_right",
   "I": "tall_grass_left",
   "J": "tall_grass_mid",
-  "K": "tall_grass_right"
+  "K": "tall_grass_right",
+  "E": "flower_white2",
+  "Q": "flowers_small2",
+  "R": "cliff_top1",
+  "U": "cliff_top2",
+  "V": "cliff_top3",
+  "W": "cliff_base1",
+  "Y": "cliff_base2",
+  "Z": "cliff_base3"
  },
  "blocos": [
   {
@@ -295,20 +300,6 @@
    "glifo": "dirt_bottom_right"
   },
   {
-   "char": "f",
-   "nome": "flower_white",
-   "cor": "#dbb50c",
-   "categoria": "floor",
-   "glifo": "flower_white"
-  },
-  {
-   "char": "u",
-   "nome": "flowers_small",
-   "cor": "#dbb50c",
-   "categoria": "floor",
-   "glifo": "flowers_small"
-  },
-  {
    "char": "v",
    "nome": "leaf",
    "cor": "#dbb50c",
@@ -327,21 +318,26 @@
    "nome": "sprout",
    "cor": "#dbb50c",
    "categoria": "floor",
-   "glifo": "sprout"
+   "glifo": "sprout",
+   "frames": [
+    "sprout_1",
+    "sprout_2",
+    "sprout_3",
+    "sprout_4"
+   ]
   },
   {
    "char": "z",
    "nome": "sprout2",
    "cor": "#dbb50c",
    "categoria": "floor",
-   "glifo": "sprout2"
-  },
-  {
-   "char": "t",
-   "nome": "grass_tuft",
-   "cor": "#dbb50c",
-   "categoria": "floor",
-   "glifo": "grass_tuft"
+   "glifo": "sprout2",
+   "frames": [
+    "sprout2_1",
+    "sprout2_2",
+    "sprout2_3",
+    "sprout2_4"
+   ]
   },
   {
    "char": "T",
@@ -391,6 +387,62 @@
    "cor": "#dbb50c",
    "categoria": "floor",
    "glifo": "tall_grass_right"
+  },
+  {
+   "char": "E",
+   "nome": "flower_white2",
+   "cor": "#dbb50c",
+   "categoria": "floor",
+   "glifo": "flower_white2"
+  },
+  {
+   "char": "Q",
+   "nome": "flowers_small2",
+   "cor": "#dbb50c",
+   "categoria": "floor",
+   "glifo": "flowers_small2"
+  },
+  {
+   "char": "R",
+   "nome": "cliff_top1",
+   "cor": "#000000",
+   "categoria": "void",
+   "glifo": "cliff_top1"
+  },
+  {
+   "char": "U",
+   "nome": "cliff_top2",
+   "cor": "#000000",
+   "categoria": "void",
+   "glifo": "cliff_top2"
+  },
+  {
+   "char": "V",
+   "nome": "cliff_top3",
+   "cor": "#000000",
+   "categoria": "void",
+   "glifo": "cliff_top3"
+  },
+  {
+   "char": "W",
+   "nome": "cliff_base1",
+   "cor": "#000000",
+   "categoria": "void",
+   "glifo": "cliff_base1"
+  },
+  {
+   "char": "Y",
+   "nome": "cliff_base2",
+   "cor": "#000000",
+   "categoria": "void",
+   "glifo": "cliff_base2"
+  },
+  {
+   "char": "Z",
+   "nome": "cliff_base3",
+   "cor": "#000000",
+   "categoria": "void",
+   "glifo": "cliff_base3"
   }
  ],
  "tiposEntidade": [
@@ -495,52 +547,60 @@
   }
  ],
  "dimensaoA": [
-  "                           ",
-  "             #####    #####",
-  "             #.y..####....#",
-  "             #......#S..t.#",
-  "             #f...u.......#",
-  "             #....^.......D",
-  "             #.v.x....w...D",
-  "             #............#",
-  "             #.GH.....v.y.#",
-  "             #.w....fIJK..#",
-  "             ####...#######",
-  "  1 3 1         #...#      ",
-  "  42635         #...#      ",
-  " #75957#####    #...#      ",
-  " #..v.abeeg######...##     ",
-  " #u...hijeel.........#     ",
-  " #..y.mnopqs.........#     ",
-  " #f.....GH....w......#     ",
-  " #.........v....IJK.v#     ",
-  " #t.O..z..T###########     ",
-  " #112312####               ",
-  "                           "
+  "                                        ",
+  "                                        ",
+  "                                        ",
+  "             2 112   3 1 32             ",
+  "             434452 1135253             ",
+  "             28778534448471             ",
+  "             3.y..8877....321 2  31     ",
+  "             2.....S....T.546351352     ",
+  "             1E.L.Q....L..779686583     ",
+  "             2....................1     ",
+  "             1.v......w...........3     ",
+  "             3..L......L..332233..22123 ",
+  "             3.GH.....v.y.2 2566..66642 ",
+  "             2.w....EIJK..1 1898..88973 ",
+  "             3213...3232321 2.........1 ",
+  " 31 3 112       2...1       2.........2 ",
+  " 34263445123 12 3...2       1.........3 ",
+  " 3759577878234522...23      3RUV..RUVU1 ",
+  " 1..v.abeeg877878...81      2WYZ..WYZY1 ",
+  " 2Q...hijeel.........2      1   ..    2 ",
+  " 3..y.mnopqs.....L...2      2.........1 ",
+  " 2E.....GH....w......1      2.........3 ",
+  " 1.L.......v....IJK.v2      1.........2 ",
+  " 3T.O..z..T31231213312      3.........1 ",
+  " 21123123121                3123DD13312 ",
+  "                                        "
  ],
  "dimensaoB": [
-  "                           ",
-  "             #####    #####",
-  "             #.y..####....#",
-  "             #......#S..t.#",
-  "             #f...u.......#",
-  "             #....^.......D",
-  "             #.v.x....w...D",
-  "             #............#",
-  "             #.GH.....v.y.#",
-  "             #.w....fIJK..#",
-  "             ####...#######",
-  "  1 3 1         #...#      ",
-  "  42635         #...#      ",
-  " #75957#####    #...#      ",
-  " #..v.abeeg######...##     ",
-  " #u...hijeel.........#     ",
-  " #..y.mnopqs.........#     ",
-  " #f.....GH....w......#     ",
-  " #.........v....IJK.v#     ",
-  " #t.O..z..T###########     ",
-  " #112312####               ",
-  "                           "
+  "                                        ",
+  "                                        ",
+  "                                        ",
+  "             2 112   3 1 32             ",
+  "             434452 1135253             ",
+  "             28778534448471             ",
+  "             3.y..8877....321 2  31     ",
+  "             2.....S....T.546351352     ",
+  "             1E.L.Q....L..779686583     ",
+  "             2....................1     ",
+  "             1.v......w...........3     ",
+  "             3..L......L..332233..22123 ",
+  "             3.GH.....v.y.2 2566..66642 ",
+  "             2.w....EIJK..1 1898..88973 ",
+  "             3213...3232321 2.........1 ",
+  " 31 3 112       2...1       2.........2 ",
+  " 34263445123 12 3...2       1.........3 ",
+  " 3759577878234522...23      3RUV..RUVU1 ",
+  " 1..v.abeeg877878...81      2WYZ..WYZY1 ",
+  " 2Q...hijeel.........2      1   ..    2 ",
+  " 3..y.mnopqs.....L...2      2.........1 ",
+  " 2E.....GH....w......1      2.........3 ",
+  " 1.L.......v....IJK.v2      1.........2 ",
+  " 3T.O..z..T31231213312      3.........1 ",
+  " 21123123121                3123DD13312 ",
+  "                                        "
  ],
  "entidades": [
   {
@@ -548,7 +608,7 @@
    "tipo": "player",
    "nome": "Início",
    "x": 4,
-   "y": 17,
+   "y": 21,
    "largura": 1,
    "altura": 1,
    "rota": [],
@@ -557,14 +617,14 @@
  ],
  "conexoes": [
   {
-   "x": 26,
-   "y": 5,
+   "x": 32,
+   "y": 24,
    "alvo": "fase2.json",
    "chegada": "ponto de início"
   },
   {
-   "x": 26,
-   "y": 6,
+   "x": 33,
+   "y": 24,
    "alvo": "fase2.json",
    "chegada": "ponto de início"
   }
@@ -574,28 +634,28 @@
    "uid": "phahkbbo",
    "n": 1,
    "x": 8,
-   "y": 15,
+   "y": 19,
    "texto": "O player caiu em um lugar desconhecido."
   },
   {
    "uid": "xcipw7a8",
    "n": 2,
-   "x": 4,
-   "y": 12,
+   "x": 6,
+   "y": 16,
    "texto": "Fachada entalhada do santuário (decorativa, sólida)."
   },
   {
    "uid": "n65vv6gj",
    "n": 3,
-   "x": 21,
-   "y": 3,
+   "x": 20,
+   "y": 7,
    "texto": "Pressione E para pegar a espada:\n- Indicador gráfico de que você adquiriu um novo poder.\n-  Indicador textual de que você pode pressionar espaço para trocar de dimensão."
   },
   {
    "uid": "h9boa72i",
    "n": 4,
-   "x": 26,
-   "y": 5,
+   "x": 32,
+   "y": 24,
    "texto": "Saída. (Não pensei em algo gráfico pra saída das fases, mas vou bolar algo daora)."
   }
  ]
