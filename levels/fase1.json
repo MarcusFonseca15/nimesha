@@ -6,17 +6,6 @@
  "altura": 26,
  "tamanhoTile": 16,
  "legenda": {
-  ".": "floor",
-  "#": "wall",
-  " ": "void",
-  "^": "spikes",
-  "L": "lamp",
-  "F": "fire",
-  "k": "gem",
-  "S": "sword",
-  "D": "exit",
-  "x": "plate",
-  "X": "plate2",
   "1": "carved_top1",
   "2": "carved_top2",
   "3": "carved_top3",
@@ -26,14 +15,20 @@
   "7": "carved_base1",
   "8": "carved_base2",
   "9": "carved_base3",
+  ".": "floor",
+  "#": "wall",
+  "g": "dirt_mushrooms",
+  " ": "void",
+  "L": "lamp",
+  "l": "dirt_right",
+  "S": "sword",
+  "D": "exit",
   "a": "dirt_top_left",
   "b": "dirt_pebbles",
   "e": "dirt",
-  "g": "dirt_mushrooms",
   "h": "dirt_left",
   "i": "dirt_left2",
   "j": "dirt_marks",
-  "l": "dirt_right",
   "m": "dirt_bottom_left",
   "n": "dirt_bottom1",
   "o": "dirt_bottom2",
@@ -76,11 +71,32 @@
    "glifo": "wall"
   },
   {
+   "char": "r",
+   "nome": "Parede rachada",
+   "cor": "#7a4c2c",
+   "categoria": "solid",
+   "glifo": "crack"
+  },
+  {
+   "char": "g",
+   "nome": "dirt_mushrooms",
+   "cor": "#dbb50c",
+   "categoria": "floor",
+   "glifo": "dirt_mushrooms"
+  },
+  {
    "char": " ",
    "nome": "void",
    "cor": "#121318",
    "categoria": "void",
    "glifo": "void"
+  },
+  {
+   "char": "=",
+   "nome": "Trilho de plataforma",
+   "cor": "#f0c419",
+   "categoria": "void",
+   "glifo": "rail"
   },
   {
    "char": "^",
@@ -97,11 +113,39 @@
    "glifo": "lamp"
   },
   {
+   "char": "l",
+   "nome": "dirt_right",
+   "cor": "#dbb50c",
+   "categoria": "floor",
+   "glifo": "dirt_right"
+  },
+  {
    "char": "F",
    "nome": "fire",
    "cor": "#ff4d1a",
    "categoria": "hazard",
    "glifo": "fire"
+  },
+  {
+   "char": "S",
+   "nome": "sword",
+   "cor": "#22d3e6",
+   "categoria": "object",
+   "glifo": "sword"
+  },
+  {
+   "char": "C",
+   "nome": "Alavanca",
+   "cor": "#22d3e6",
+   "categoria": "object",
+   "glifo": "lever"
+  },
+  {
+   "char": "c",
+   "nome": "Placa de pressão",
+   "cor": "#22d3e6",
+   "categoria": "object",
+   "glifo": "plate"
   },
   {
    "char": "k",
@@ -111,11 +155,11 @@
    "glifo": "gem"
   },
   {
-   "char": "S",
-   "nome": "sword",
-   "cor": "#22d3e6",
-   "categoria": "object",
-   "glifo": "sword"
+   "char": "d",
+   "nome": "Portão fechado",
+   "cor": "#1a7846",
+   "categoria": "solid",
+   "glifo": "gate"
   },
   {
    "char": "D",
@@ -223,13 +267,6 @@
    "glifo": "dirt"
   },
   {
-   "char": "g",
-   "nome": "dirt_mushrooms",
-   "cor": "#dbb50c",
-   "categoria": "floor",
-   "glifo": "dirt_mushrooms"
-  },
-  {
    "char": "h",
    "nome": "dirt_left",
    "cor": "#dbb50c",
@@ -249,13 +286,6 @@
    "cor": "#dbb50c",
    "categoria": "floor",
    "glifo": "dirt_marks"
-  },
-  {
-   "char": "l",
-   "nome": "dirt_right",
-   "cor": "#dbb50c",
-   "categoria": "floor",
-   "glifo": "dirt_right"
   },
   {
    "char": "m",
@@ -318,26 +348,14 @@
    "nome": "sprout",
    "cor": "#dbb50c",
    "categoria": "floor",
-   "glifo": "sprout",
-   "frames": [
-    "sprout_1",
-    "sprout_2",
-    "sprout_3",
-    "sprout_4"
-   ]
+   "glifo": "sprout"
   },
   {
    "char": "z",
    "nome": "sprout2",
    "cor": "#dbb50c",
    "categoria": "floor",
-   "glifo": "sprout2",
-   "frames": [
-    "sprout2_1",
-    "sprout2_2",
-    "sprout2_3",
-    "sprout2_4"
-   ]
+   "glifo": "sprout2"
   },
   {
    "char": "T",
@@ -556,17 +574,17 @@
   "             3.y..8877....321 2  31     ",
   "             2.....S....T.546351352     ",
   "             1E.L.Q....L..779686583     ",
-  "             2....................1     ",
-  "             1.v......w...........3     ",
+  "             2............3.......1     ",
+  "             1.v......w...3.......3     ",
   "             3..L......L..332233..22123 ",
   "             3.GH.....v.y.2 2566..66642 ",
   "             2.w....EIJK..1 1898..88973 ",
   "             3213...3232321 2.........1 ",
   " 31 3 112       2...1       2.........2 ",
   " 34263445123 12 3...2       1.........3 ",
-  " 3759577878234522...23      3RUV..RUVU1 ",
-  " 1..v.abeeg877878...81      2WYZ..WYZY1 ",
-  " 2Q...hijeel.........2      1   ..    2 ",
+  " 3759577878234522...23      3WYY..RYVY1 ",
+  " 1..v.abeeg877878...81      2WYY.YWYZY1 ",
+  " 2Q...hijeel.........2      1   R     2 ",
   " 3..y.mnopqs.....L...2      2.........1 ",
   " 2E.....GH....w......1      2.........3 ",
   " 1.L.......v....IJK.v2      1.........2 ",
@@ -592,9 +610,9 @@
   "             3213...3232321 2.........1 ",
   " 31 3 112       2...1       2.........2 ",
   " 34263445123 12 3...2       1.........3 ",
-  " 3759577878234522...23      3RUV..RUVU1 ",
-  " 1..v.abeeg877878...81      2WYZ..WYZY1 ",
-  " 2Q...hijeel.........2      1   ..    2 ",
+  " 3759577878234522...23      3RUVVVRUVU1 ",
+  " 1..v.abeeg877878...81      2WVV..WYZY1 ",
+  " 2Q...hijeel.........2      1    .    2 ",
   " 3..y.mnopqs.....L...2      2.........1 ",
   " 2E.....GH....w......1      2.........3 ",
   " 1.L.......v....IJK.v2      1.........2 ",
@@ -613,6 +631,40 @@
    "altura": 1,
    "rota": [],
    "soExisteEm": null
+  },
+  {
+   "uid": "vty7sxij",
+   "tipo": "chaser",
+   "nome": "",
+   "x": 30,
+   "y": 15,
+   "largura": 1,
+   "altura": 1,
+   "rota": [
+    {
+     "x": 36,
+     "y": 15
+    }
+   ],
+   "soExisteEm": null,
+   "rotaModo": "idaEVolta"
+  },
+  {
+   "uid": "r639nr2c",
+   "tipo": "chaser",
+   "nome": "",
+   "x": 36,
+   "y": 21,
+   "largura": 1,
+   "altura": 1,
+   "rota": [
+    {
+     "x": 30,
+     "y": 21
+    }
+   ],
+   "soExisteEm": null,
+   "rotaModo": "idaEVolta"
   }
  ],
  "conexoes": [

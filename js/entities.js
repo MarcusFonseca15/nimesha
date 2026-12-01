@@ -262,6 +262,8 @@ class Enemy {
         this.state = 'patrolling';
         this.detectionRadius = options.detectionRadius || 180;
         this.isAlive = true;
+        this.playerContactTimer = 0;
+        this.isTouchingPlayer = false;
     }
 
     takeDamage(amount){
@@ -275,7 +277,7 @@ class Enemy {
         }
     }
 
-    checkPlayerCollision(player) {
+    checkPlayerCollision(player, deltaTime) {
         if (!this.isAlive) return;
 
         const enemyBounds = {
@@ -286,10 +288,51 @@ class Enemy {
         };
         const playerBounds = player.getBoundingBox(player.x, player.y);
 
-        if (LevelManager.isAABBCollision(enemyBounds, playerBounds)) {
+        if (!LevelManager.isAABBCollision(enemyBounds, playerBounds)) {
+            this.isTouchingPlayer = false;
+            this.playerContactTimer = 0;
+            return;
+        }
+
+        if (!this.isTouchingPlayer) {
+            this.isTouchingPlayer = true;
+            this.playerContactTimer = 0;
+            player.takeDamage(this.atk);
+            return;
+        }
+
+        this.playerContactTimer += deltaTime;
+        if (this.playerContactTimer >= 1) {
+            this.playerContactTimer %= 1;
             player.takeDamage(this.atk);
         }
 
+    }
+
+    moveWithCollision(deltaX, deltaY, isDreamWorld) {
+        const boundsX = {
+            x: this.x + deltaX,
+            y: this.y,
+            width: this.size,
+            height: this.size
+        };
+        const canMoveX = !LevelManager.checkMapCollision(boundsX, isDreamWorld);
+        if (canMoveX) {
+            this.x = boundsX.x;
+        }
+
+        const boundsY = {
+            x: this.x,
+            y: this.y + deltaY,
+            width: this.size,
+            height: this.size
+        };
+        const canMoveY = !LevelManager.checkMapCollision(boundsY, isDreamWorld);
+        if (canMoveY) {
+            this.y = boundsY.y;
+        }
+
+        return canMoveX && canMoveY;
     }
 
     update(deltaTime, player, isDreamWorld, ctx) {
@@ -320,11 +363,15 @@ class Enemy {
         //MOVIMENTO
         if (this.state === 'chasing') {
             // Perseguir
-            const dirX = (playerCenterX - enemyCenterX) / distToPlayer;
-            const dirY = (playerCenterY - enemyCenterY) / distToPlayer;
-
-            this.x += dirX * this.speed * deltaTime;
-            this.y += dirY * this.speed * deltaTime;
+            if (distToPlayer > 0) {
+                const dirX = (playerCenterX - enemyCenterX) / distToPlayer;
+                const dirY = (playerCenterY - enemyCenterY) / distToPlayer;
+                this.moveWithCollision(
+                    dirX * this.speed * deltaTime,
+                    dirY * this.speed * deltaTime,
+                    isDreamWorld
+                );
+            }
 
         } else if (this.state === 'returning') {
             // Retornar
@@ -333,16 +380,21 @@ class Enemy {
 
             if (distToSpawn <= Math.max(5, returnStep)) {
                 // Chegou ao Spawn -> Patrulhar
-                this.x = this.patrolStart.x;
-                this.y = this.patrolStart.y;
-                this.patrolTarget = this.patrolEnd;
-                this.state = 'patrolling';
+                if (this.moveWithCollision(
+                    this.patrolStart.x - this.x,
+                    this.patrolStart.y - this.y,
+                    isDreamWorld
+                )) {
+                    this.x = this.patrolStart.x;
+                    this.y = this.patrolStart.y;
+                    this.patrolTarget = this.patrolEnd;
+                    this.state = 'patrolling';
+                }
             } else {
                 const dirX = (this.patrolStart.x - this.x) / distToSpawn;
                 const dirY = (this.patrolStart.y - this.y) / distToSpawn;
 
-                this.x += dirX * returnStep;
-                this.y += dirY * returnStep;
+                this.moveWithCollision(dirX * returnStep, dirY * returnStep, isDreamWorld);
             }
 
         } else if (this.state === 'patrolling') {
@@ -352,19 +404,24 @@ class Enemy {
             const patrolStep = this.speed * 0.6 * deltaTime;
 
             if (distanceToTarget <= patrolStep) {
-                this.x = this.patrolTarget.x;
-                this.y = this.patrolTarget.y;
-                this.patrolTarget = this.patrolTarget === this.patrolEnd
-                    ? this.patrolStart
-                    : this.patrolEnd;
+                if (this.moveWithCollision(deltaX, deltaY, isDreamWorld)) {
+                    this.x = this.patrolTarget.x;
+                    this.y = this.patrolTarget.y;
+                    this.patrolTarget = this.patrolTarget === this.patrolEnd
+                        ? this.patrolStart
+                        : this.patrolEnd;
+                }
             } else {
-                this.x += deltaX / distanceToTarget * patrolStep;
-                this.y += deltaY / distanceToTarget * patrolStep;
+                this.moveWithCollision(
+                    deltaX / distanceToTarget * patrolStep,
+                    deltaY / distanceToTarget * patrolStep,
+                    isDreamWorld
+                );
             }
         }
 
         LevelManager.suffocation(this, isDreamWorld, deltaTime);
-        this.checkPlayerCollision(player);
+        this.checkPlayerCollision(player, deltaTime);
     } // End de update
 
     draw(ctx, isDreamWorld) {

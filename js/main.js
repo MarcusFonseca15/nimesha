@@ -85,17 +85,7 @@ player.x = (WORLD.width - player.size) / 2;
 player.y = WORLD.height - player.size;
 camera.update(player);
 
-//INSTANCIAR INIMIGO
-const enemies = [
-    // MonoDim Yellow
-    new Enemy({ x: 600, y: 1200 }, { x: 900, y: 1200 }, 'yellow'),
-
-    // MonoDim Blue
-    new Enemy({ x: 1400, y: 1200 }, { x: 1400, y: 1450 }, 'blue'),
-
-    // Duodimension
-    new Enemy({ x: 1000, y: 1400 }, { x: 1200, y: 1400 }, 'both', { speed: 140, detectionRadius: 220 })
-];
+const enemies = [];
 
 //------------CARREGAR FASE (JSON) ---------------
 function loadLevelNumber(levelNum) {
@@ -107,6 +97,8 @@ function loadLevelNumber(levelNum) {
 
         player.x = levelInfo.spawnX;
         player.y = levelInfo.spawnY;
+
+        enemies.splice(0, enemies.length, ...levelInfo.enemies);
 
         camera.update(player);
     });

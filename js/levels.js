@@ -319,9 +319,48 @@ const LevelManager = {
 
         const playerSpawn = this.currentLevelData.entidades.find(e => e.tipo === 'player');
 
+        const loadedEnemies = [];
+        const enemyEntidades = this.currentLevelData.entidades.filter(
+            e => e.tipo === 'chaser' || e.tipo === 'charger' || e.tipo === 'patrol'
+        );
+
+        //Instancia inimigos
+        enemyEntidades.forEach(entidad => {
+            const startX = entidad.x * this.renderTileSize;
+            const startY = entidad.y * this.renderTileSize;
+
+            // Ponto Final da Rota
+            let endX = startX;
+            let endY = startY;
+
+            if (entidad.rota && entidad.rota.length > 0) {
+                endX = entidad.rota[0].x * this.renderTileSize;
+                endY = entidad.rota[0].y * this.renderTileSize;
+            }
+
+            //tipo de dimensao
+            let dimension = 'both';
+            if (entidad.soExisteEm === 'A') dimension = 'yellow';
+            if (entidad.soExisteEm === 'B') dimension = 'blue';
+
+            let enemyType = 'stalker';
+            if (entidad.tipo === 'charger') enemyType = 'crusher';
+
+            //posiciona no mapa
+            const enemy = new Enemy(
+                { x: startX, y: startY },
+                { x: endX, y: endY },
+                dimension,
+                enemyType
+            );
+
+            loadedEnemies.push(enemy);
+        });
+
         return {
             spawnX: playerSpawn ? playerSpawn.x * this.renderTileSize : 100,
             spawnY: playerSpawn ? playerSpawn.y * this.renderTileSize : 100,
+            enemies: loadedEnemies,
             width: this.world.width,
             height: this.world.height
         };
