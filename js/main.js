@@ -129,6 +129,10 @@ function draw() {
         ctx.fillRect(0, 0, canvas.width, canvas.height);
     }
 
+    if (gameState === GAME_STATE.PLAYING || gameState === GAME_STATE.PAUSED) {
+        UI.drawHealth(ctx, player);
+    }
+
     ctx.fillStyle = '#0f102f';
     ctx.textBaseline = 'middle';
 

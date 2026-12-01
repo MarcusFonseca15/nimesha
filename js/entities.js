@@ -91,11 +91,9 @@ class Player {
         //Renegerar de 1min
         if(this.hp < this.maxHp){
             this.regeneraTimer += deltaTime;
-            if(this.regeneraTimer>=60.0){
-                this.hp = Math.min(this.maxHp, thismhp + 1);
+            if(this.regeneraTimer>=40.0){
+                this.hp = Math.min(this.maxHp, this.hp + 1);
                 this.regeneraTimer=0;
-            } else {
-                this.regeneraTimer=0; //zerar timer cm HP full
             }
         }
 
