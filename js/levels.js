@@ -487,8 +487,7 @@ const LevelManager = {
             // AUTOMÁTICOS
             case 'spikes':
                 //DANO
-                SoundManager.sfx('damage');
-                //player.takeHazardDamage(0.016);
+                player.takeDamage(1);
                 break;
 
             case 'gem':
@@ -534,16 +533,60 @@ const LevelManager = {
         return bloco.frames[frame];
     },
 
+    suffocation(entity, isDreamWorld, deltaTime) {
+        if (!this.currentLevelData || !entity || entity.isAlive === false || entity.hp <= 0) return;
+
+        const bounds = typeof entity.getBoundingBox === 'function'
+            ? entity.getBoundingBox(entity.x, entity.y)
+            : { x: entity.x, y: entity.y, width: entity.size, height: entity.size };
+        const mapGrid = isDreamWorld ? this.currentLevelData.dimensaoB : this.currentLevelData.dimensaoA;
+        const startTileX = Math.floor(bounds.x / this.renderTileSize);
+        const endTileX = Math.floor((bounds.x + bounds.width - 1) / this.renderTileSize);
+        const startTileY = Math.floor(bounds.y / this.renderTileSize);
+        const endTileY = Math.floor((bounds.y + bounds.height - 1) / this.renderTileSize);
+        let isInsideSolid = false;
+
+        for (let tileY = startTileY; tileY <= endTileY && !isInsideSolid; tileY++) {
+            for (let tileX = startTileX; tileX <= endTileX; tileX++) {
+                if (tileX < 0 || tileX >= this.currentLevelData.largura ||
+                    tileY < 0 || tileY >= this.currentLevelData.altura) {
+                    continue;
+                }
+
+                const charAtPos = mapGrid[tileY][tileX];
+                const blocoInfo = this.currentLevelData.blocos.find(b => b.char === charAtPos);
+                if (blocoInfo && blocoInfo.categoria === 'solid') {
+                    const tileBounds = {
+                        x: tileX * this.renderTileSize,
+                        y: tileY * this.renderTileSize,
+                        width: this.renderTileSize,
+                        height: this.renderTileSize
+                    };
+                    if (this.isAABBCollision(bounds, tileBounds)) {
+                        isInsideSolid = true;
+                        break;
+                    }
+                }
+            }
+        }
+
+        if (!isInsideSolid) {
+            entity.suffocationTimer = 0;
+            return;
+        }
+
+        entity.suffocationTimer = (entity.suffocationTimer || 0) + deltaTime;
+        if (entity.suffocationTimer >= 1) {
+            entity.suffocationTimer %= 1;
+            entity.takeDamage(entity instanceof Player ? 1 : 99);
+        }
+    },
     //RENDERIZAR MAPA DA DIMENSÃO ATIVA
     drawMap(ctx, isDreamWorld) {
         if (!this.currentLevelData) return;
 
         const mapGrid = isDreamWorld ? this.currentLevelData.dimensaoB : this.currentLevelData.dimensaoA;
         const currentCache = isDreamWorld ? this.tileCache.blue : this.tileCache.yellow;
-
-        //COR DO CHÃO PARA OBJETOS FUNDO TRANSPARENTE QUE FICAM NO CHAÕ
-        const floorInfo = this.currentLevelData.blocos.find(b => b.categoria === 'floor');
-        const floorSprite = floorInfo ? currentCache[floorInfo.glifo] : null;
 
         ctx.imageSmoothingEnabled = false;
 
@@ -560,15 +603,6 @@ const LevelManager = {
                         glifo = this.getAnimationFrame(blocoInfo, x, y);
                     }
                     const cachedSprite = currentCache[glifo];
-
-                    if (blocoInfo.categoria === 'object' || blocoInfo.categoria === 'hazard') {
-                        if (floorSprite) {
-                            ctx.drawImage(floorSprite, posX, posY, this.renderTileSize, this.renderTileSize);
-                        } else if (floorInfo) {
-                            ctx.fillStyle = floorInfo.cor;
-                            ctx.fillRect(posX, posY, this.renderTileSize, this.renderTileSize);
-                        }
-                    }
 
                     if (cachedSprite) {
                         ctx.drawImage(cachedSprite, posX, posY, this.renderTileSize, this.renderTileSize);

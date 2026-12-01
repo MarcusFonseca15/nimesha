@@ -20,6 +20,57 @@ function imageLoaded(img) {
 }
 
 const UI = {
+    drawHealth(ctx, player) {
+        const heartCount = player.maxHp;
+        const currentHp = Math.max(0, Math.min(player.hp, heartCount));
+        const heartWidth = 20;
+        const heartHeight = 18;
+        const heartGap = 8;
+        const startX = 16;
+        const startY = 70;
+
+        ctx.save();
+        ctx.lineWidth = 2;
+
+        for (let i = 0; i < heartCount; i++) {
+            const x = startX + i * (heartWidth + heartGap);
+            const y = startY;
+
+            ctx.beginPath();
+            ctx.moveTo(x + heartWidth / 2, y + heartHeight);
+            ctx.bezierCurveTo(
+                x + heartWidth * 0.4, y + heartHeight * 0.8,
+                x, y + heartHeight * 0.55,
+                x, y + heartHeight * 0.3
+            );
+            ctx.bezierCurveTo(
+                x, y - heartHeight * 0.1,
+                x + heartWidth * 0.4, y - heartHeight * 0.1,
+                x + heartWidth / 2, y + heartHeight * 0.2
+            );
+            ctx.bezierCurveTo(
+                x + heartWidth * 0.6, y - heartHeight * 0.1,
+                x + heartWidth, y - heartHeight * 0.1,
+                x + heartWidth, y + heartHeight * 0.3
+            );
+            ctx.bezierCurveTo(
+                x + heartWidth, y + heartHeight * 0.55,
+                x + heartWidth * 0.6, y + heartHeight * 0.8,
+                x + heartWidth / 2, y + heartHeight
+            );
+
+            if (i < currentHp) {
+                ctx.fillStyle = '#e74c3c';
+                ctx.fill();
+            }
+
+            ctx.strokeStyle = i < currentHp ? '#ffffff' : 'rgba(255, 255, 255, 0.65)';
+            ctx.stroke();
+        }
+
+        ctx.restore();
+    },
+
     isButtonClicked(mouse, btn) {
         if (!btn) {
             return false;

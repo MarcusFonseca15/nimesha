@@ -13,6 +13,11 @@ class Player {
         this.isMoving = false;
         this.animationFrame = 0;
         this.animationTimer = 0;
+
+        this.hp = 3;
+        this.maxHp = 3;
+        this.hitCooldownTimer = 0; //1min
+        this.regeneraTimer = 0; //1min
     }
 
     getBoundingBox(targetX, targetY){
@@ -26,6 +31,14 @@ class Player {
             width,
             height
         };
+    }
+
+    takeDamage(amount){
+        if (this.hitCooldownTimer <=0){
+            this.hp = Math.max(0, this.hp - amount);
+            this.hitCooldownTimer = 1.0; //bloqueia por 1seg
+            SoundManager.sfx('damage');
+        }
     }
 
 
@@ -67,10 +80,25 @@ class Player {
 
         const bounds = this.getBoundingBox(this.x, this.y);
         LevelManager.checkAutoTriggers(bounds, isDreamWorld);
-        
+
         this.isMoving = (moveX !== 0 || moveY !== 0);
 
-        // ATUALIZAÇÃO DA ANIMAÇÃO DO PLAYER
+        //TIMERS DE VIDA --------------
+        if(this.hitCooldownTimer > 0){
+            this.hitCooldownTimer -= deltaTime;
+        }
+
+        //Renegerar de 1min
+        if(this.hp < this.maxHp){
+            this.regeneraTimer += deltaTime;
+            if(this.regeneraTimer>=40.0){
+                this.hp = Math.min(this.maxHp, this.hp + 1);
+                this.regeneraTimer=0;
+            }
+        }
+
+        LevelManager.suffocation(this, isDreamWorld, deltaTime);
+        // ATUALIZAÇÃO DA ANIMAÇÃO DO PLAYER ------------
         if (this.isMoving) {
             this.animationTimer += deltaTime;
             while (this.animationTimer >= PLAYER_FRAME_DURATION) {
@@ -116,23 +144,55 @@ class Player {
 
 
 class Enemy {
-    constructor(patrolStart, patrolEnd, dimension = 'yellow', options = {}) {
+    constructor(patrolStart, patrolEnd, dimension = 'yellow', type='stalker', options = {}) {
         this.patrolStart = { x: patrolStart.x, y: patrolStart.y };
         this.patrolEnd = { x: patrolEnd.x, y: patrolEnd.y };
         this.patrolTarget = this.patrolEnd; //alterna entre start e end
         this.x = this.patrolStart.x;
         this.y = this.patrolStart.y;
         this.size = options.size || 35;
-        this.speed = options.speed || 120;
         
         //define se ele é monoDim.(amarelo/azul) ou duoDim.
         this.dimension = dimension;
+        this.type = type; //stalker ou crusher
 
-        //DETECÇÃO E PATRULHA
-        this.detectionRadius = options.detectionRadius || 180;
+        const isDuo = this.dimension === 'both';//monoDim, duoDim, both
+        this.hp = options.hp || (isDuo ? 2: 1);
+        this.atk = (this.type === 'crusher') ? 2 : 1;
+        this.speed = options.speed || ((this.type === 'crusher') ? 150 : 80);
 
-        // Estados patrolling, chasing ou returning
+        //Estados patrolling, chasing ou returning
         this.state = 'patrolling';
+        this.detectionRadius = options.detectionRadius || 180;
+        this.isAlive = true;
+    }
+
+    takeDamage(amount){
+        if (!this.isAlive) return;
+
+        this.hp -= amount;
+        if (this.hp <= 0) {
+            this.hp = 0;
+            this.isAlive = false;
+            SoundManager.sfx('enemyDeath');
+        }
+    }
+
+    checkPlayerCollision(player) {
+        if (!this.isAlive) return;
+
+        const enemyBounds = {
+            x: this.x,
+            y: this.y,
+            width: this.size,
+            height: this.size
+        };
+        const playerBounds = player.getBoundingBox(player.x, player.y);
+
+        if (LevelManager.isAABBCollision(enemyBounds, playerBounds)) {
+            player.takeDamage(this.atk);
+        }
+
     }
 
     update(deltaTime, player, isDreamWorld, ctx) {
@@ -141,9 +201,7 @@ class Enemy {
         const isActiveInDimension = (this.dimension === 'both') || (this.dimension === currentDimension);
 
         // Se for MonoDim. e o jogador estiver na outra dimensão, CONGELA (Save-State)
-        if (!isActiveInDimension) {
-            return;
-        }
+        if (!isActiveInDimension) return;
 
         // Posição central do Inimigo e do Player para cálculo de distância
         const enemyCenterX = this.x + this.size / 2;
@@ -207,6 +265,9 @@ class Enemy {
                 this.y += deltaY / distanceToTarget * patrolStep;
             }
         }
+
+        LevelManager.suffocation(this, isDreamWorld, deltaTime);
+        this.checkPlayerCollision(player);
     } // End de update
 
     draw(ctx, isDreamWorld) {

@@ -66,7 +66,6 @@ As configurações opcionais incluem `size` (padrão `35`), `speed` (padrão `12
 - Todos os assets são criados em escala de cinza, seguindo uma paleta cinza de 6 cores. Estas são desenhados em um Canvas fora da tela, e o script inspeciona a matriz de pixels via `getImageData()`.
 - Para cada cor de cinza, o `processPalette` troca as cores da imagem usando as paletas definidas em `js/levels.js`, preservando pixels totalmente transparentes.
 - Para evitar falhas por compressão, o algoritmo utiliza **Distância Cromática Euclidiana** de até 15 tons para aceitar pequenas variações nos tons de cinza.
-- Para tiles `object` e `hazard`, o chão é desenhado primeiro; assim, as partes transparentes do sprite revelam o piso em vez do fundo preto do Canvas.
 
 ## Colisões
 - A colisão usa caixas AABB (Axis-Aligned Bounding Box) para a detecção prévia por previsão: para cada movimento, o código gera uma caixa delimitadora da posição futura esperada.
