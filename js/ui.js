@@ -1,3 +1,24 @@
+//IMAGENS DO MENU
+const menuBackground = new Image();
+menuBackground.src = 'assets/ui/menu_bg.png';
+
+const playImage = new Image();
+playImage.src = 'assets/ui/btn_play.png';
+
+const playHoverImage = new Image();
+playHoverImage.src = 'assets/ui/btn_play_hover.png';
+
+const optionsImage = new Image();
+optionsImage.src = 'assets/ui/btn_options.png';
+
+const optionsHoverImage = new Image();
+optionsHoverImage.src = 'assets/ui/btn_options_hover.png';
+
+//true se a imagem terminou de carregar sem erro
+function imageLoaded(img) {
+    return img.complete && img.naturalWidth > 0;
+}
+
 const UI = {
     isButtonClicked(mouse, btn) {
         if (!btn) {
@@ -29,42 +50,69 @@ const UI = {
     // -------------------------------------------------------------------------
     //MENU
 
-    drawMenu(ctx, canvasWidth, canvasHeight, configInput) {
-        ctx.fillStyle = '#0a0b1e';
-        ctx.fillRect(0, 0, canvasWidth, canvasHeight);
+    //desenha a imagem do botão e se ela não carregaa desenha um retângulo com texto
+    drawButton(ctx, btn, img, label) {
+        if (imageLoaded(img)) {
+            ctx.drawImage(img, btn.x, btn.y, btn.width, btn.height);
+        } else {
+            ctx.fillStyle = '#4c2ae3';
+            ctx.fillRect(btn.x, btn.y, btn.width, btn.height);
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 20px sans-serif';
+            ctx.fillText(label, btn.x + btn.width / 2, btn.y + btn.height / 2);
+        }
+    },
 
-        //TITULO
-        ctx.fillStyle = '#ffffff';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.font = 'bold 48px sans-serif';
-        ctx.fillText('NIMESHA', canvasWidth / 2, canvasHeight / 3 - 30);
+    drawMenu(ctx, canvasWidth, canvasHeight, configInput, mouse) {
+        //fundo
+        if (imageLoaded(menuBackground)) {
+            ctx.imageSmoothingEnabled = false; //pixel art sem borrar
+            ctx.drawImage(menuBackground, 0, 0, canvasWidth, canvasHeight);
+            ctx.imageSmoothingEnabled = true;
+        } else {
+            ctx.fillStyle = '#1f0060';
+            ctx.fillRect(0, 0, canvasWidth, canvasHeight);
+        }
 
-        //AREA DOS BOTÕES
-        const btnWidth = 260;
-        const btnHeight = 50;
-        const centerX = (canvasWidth - btnWidth) / 2;
-        const startY = canvasHeight / 2 + 20;
-
+        //AREA DOS BOTÕES (posição em px no canvas de 900x700)
         const buttons = {
-            start: { x: centerX, y: startY, width: btnWidth, height: btnHeight },
-            input: { x: centerX, y: startY + 65, width: btnWidth, height: btnHeight }
+            start: { x: 637, y: 250, width: 147, height: 82 },
+            input: { x: 574, y: 345, width: 273, height: 81 }
         };
 
-        //DESENHA START
-        ctx.fillStyle = '#4c2ae3';
-        ctx.fillRect(buttons.start.x, buttons.start.y, buttons.start.width, buttons.start.height);
-        ctx.fillStyle = '#ffffff';
-        ctx.font = 'bold 20px sans-serif';
-        ctx.fillText('start', canvasWidth / 2, buttons.start.y + btnHeight / 2);
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
 
-        //DESENHAR INPUT
-        ctx.fillStyle = '#2a2d6c';
-        ctx.fillRect(buttons.input.x, buttons.input.y, buttons.input.width, buttons.input.height);
-        ctx.fillStyle = '#ffffff';
-        ctx.font = '16px sans-serif';
+        //HOVER: mouse em cima do botão troca pela imagem laranja
+        const hoverStart = this.isButtonClicked(mouse, buttons.start);
+        const hoverInput = this.isButtonClicked(mouse, buttons.input);
+
+        //DESENHA PLAY
+        if (hoverStart) {
+            this.drawButton(ctx, buttons.start, playHoverImage, 'play');
+        } else {
+            this.drawButton(ctx, buttons.start, playImage, 'play');
+        }
+
+        //DESENHA OPTIONS
+        if (hoverInput) {
+            this.drawButton(ctx, buttons.input, optionsHoverImage, 'options');
+        } else {
+            this.drawButton(ctx, buttons.input, optionsImage, 'options');
+        }
+
+        //CURSOR de mãozinha em cima dos botões
+        if (hoverStart || hoverInput) {
+            ctx.canvas.style.cursor = 'pointer';
+        } else {
+            ctx.canvas.style.cursor = 'default';
+        }
+
+        //CONTROLE ATUAL (clicar em options alterna)
+        ctx.fillStyle = '#1f0060';
+        ctx.font = 'bold 14px sans-serif';
         const inputLabel = configInput === 'space' ? 'Espaço' : 'Piscar (Webcam)';
-        ctx.fillText(`controle: ${inputLabel}`, canvasWidth / 2, buttons.input.y + btnHeight / 2);
+        ctx.fillText(`controle: ${inputLabel}`, 710, 440);
 
         return buttons;
     }

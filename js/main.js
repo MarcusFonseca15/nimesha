@@ -22,7 +22,7 @@ let lastFrameTime = null;
 let configInput = 'space';
 
 const keys = Object.create(null);
-const mouse = { x: 0, y: 0, clicked: false };
+const mouse = { x: 0, y: 0, screenX: -1, screenY: -1, clicked: false };
 
 let activeButtons = {};
 
@@ -122,7 +122,8 @@ function draw() {
 
     //OVERLAY DE PAUSE
     if (gameState === GAME_STATE.MENU) {
-        activeButtons = UI.drawMenu(ctx, canvas.width, canvas.height, configInput);
+        activeButtons = UI.drawMenu(ctx, canvas.width, canvas.height, configInput,
+            { x: mouse.screenX, y: mouse.screenY });
     } else if (gameState === GAME_STATE.PAUSED) {
         ctx.fillStyle = '#4c2ae3bf';
         ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -218,9 +219,19 @@ canvas.addEventListener('mousemove', (event) => {
     const screenX = (event.clientX - rect.left) * canvas.width / rect.width;
     const screenY = (event.clientY - rect.top) * canvas.height / rect.height;
 
+    // Posição na tela (usada pelo hover dos botões do menu)
+    mouse.screenX = screenX;
+    mouse.screenY = screenY;
+
     // Converte a posição do cursor na tela pra posição real no mundo do jogo
     mouse.x = screenX + camera.x;
     mouse.y = screenY + camera.y;
+});
+
+//mouse saiu do canvas: tira o hover dos botões
+canvas.addEventListener('mouseleave', () => {
+    mouse.screenX = -1;
+    mouse.screenY = -1;
 });
 //recebe posição do click
 canvas.addEventListener('click', (event) => {
@@ -235,6 +246,7 @@ canvas.addEventListener('click', (event) => {
             {
                 onStart: () => {
                     gameState = GAME_STATE.PLAYING;
+                    canvas.style.cursor = 'default';
                     SoundManager.startBGM();
                 },
                 onToggleInput: () => {
