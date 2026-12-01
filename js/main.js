@@ -85,6 +85,8 @@ function loadLevelNumber(levelNum) {
         player.x = levelInfo.spawnX;
         player.y = levelInfo.spawnY;
 
+        enemies.splice(0, enemies.length, ...levelInfo.enemies);
+
         camera.update(player);
     });
 }
