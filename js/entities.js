@@ -2,6 +2,14 @@ const PLAYER_FRAME_SIZE = 16;
 const PLAYER_FRAME_COUNT = 3;
 const PLAYER_FRAME_DURATION = 0.12;
 
+const SWORD_ATTACK_TIME = 0.2; //duração do golpe (segundos)
+const SWORD_SWING = 1.2;       //quanto a espada gira pra cada lado no golpe (radianos, ~70°)
+
+//slash.png: 4 quadros de 32x16, um embaixo do outro
+const SLASH_FRAME_WIDTH = 32;
+const SLASH_FRAME_HEIGHT = 16;
+const SLASH_FRAME_COUNT = 4;
+
 class Player {
     constructor(x, y, size = 45, speed = 230) {
         this.x = x;
@@ -18,6 +26,30 @@ class Player {
         this.maxHp = 3;
         this.hitCooldownTimer = 0; //1min
         this.regeneraTimer = 0; //1min
+
+        //ESPADA
+        this.hasSword = false;
+        this.swordImage = null;
+        this.slashImage = null;
+        this.aimAngle = 0;    //direção do mouse em relação ao player
+        this.swordOffset = 0; //quanto a espada está girada em relação ao mouse (0 = apontando pro mouse)
+        this.swordSide = 1;   //pra que lado vai o golpe (1 ou -1), alterna a cada golpe
+        this.attackTimer = 0; //tempo que falta da animação do golpe
+        this.slashAngle = 0;  //direção do último golpe
+    }
+
+    //aponta a espada para o mouse (posição no mundo)
+    aimAt(targetX, targetY) {
+        const centerX = this.x + this.size / 2;
+        const centerY = this.y + this.size / 2;
+        this.aimAngle = Math.atan2(targetY - centerY, targetX - centerX);
+    }
+
+    attack() {
+        if (!this.hasSword || this.attackTimer > 0) return;
+        this.swordSide = -this.swordSide; //a espada passa para o outro lado
+        this.attackTimer = SWORD_ATTACK_TIME;
+        this.slashAngle = this.aimAngle;
     }
 
     getBoundingBox(targetX, targetY){
@@ -88,6 +120,16 @@ class Player {
             this.hitCooldownTimer -= deltaTime;
         }
 
+        //ESPADA: no golpe ela gira de um lado pro outro,
+        //depois volta aos poucos a apontar pro mouse
+        if (this.attackTimer > 0) {
+            this.attackTimer -= deltaTime;
+            const progress = 1 - Math.max(0, this.attackTimer) / SWORD_ATTACK_TIME; //vai de 0 a 1
+            this.swordOffset = this.swordSide * SWORD_SWING * (2 * progress - 1);
+        } else {
+            this.swordOffset -= this.swordOffset * Math.min(1, deltaTime * 15);
+        }
+
         //Renegerar de 1min
         if(this.hp < this.maxHp){
             this.regeneraTimer += deltaTime;
@@ -112,6 +154,12 @@ class Player {
     } //End de update
 
     draw(ctx) {
+        //mirando pra cima: a espada fica atrás do player
+        const swordBehind = Math.sin(this.aimAngle) < 0;
+        if (swordBehind) {
+            this.drawSword(ctx);
+        }
+
         if (this.image && this.image.complete && this.image.naturalWidth > 0) {
             ctx.save();
             ctx.imageSmoothingEnabled = false;
@@ -138,7 +186,56 @@ class Player {
             ctx.fillStyle = '#ffffff';
             ctx.fillRect(this.x, this.y, this.size, this.size);
         }
+
+        if (!swordBehind) {
+            this.drawSword(ctx);
+        }
+        this.drawSlash(ctx);
     } // End de draw
+
+    //ESPADA ORBITANDO O PLAYER
+    drawSword(ctx) {
+        if (!this.hasSword || !this.swordImage || !this.swordImage.complete) return;
+
+        const centerX = this.x + this.size / 2;
+        const centerY = this.y + this.size / 2;
+
+        ctx.save();
+        ctx.imageSmoothingEnabled = false;
+        ctx.translate(centerX, centerY);
+        ctx.rotate(this.aimAngle + this.swordOffset + Math.PI / 2); //+90° porque o sprite aponta pra cima
+        ctx.drawImage(this.swordImage, -this.size / 2, -this.size - 4, this.size, this.size);
+        ctx.restore();
+    }
+
+    //SLASH (sprite animado na direção do golpe)
+    drawSlash(ctx) {
+        if (this.attackTimer <= 0 || !this.slashImage || !this.slashImage.complete) return;
+
+        const centerX = this.x + this.size / 2;
+        const centerY = this.y + this.size / 2;
+
+        //quadro atual da animação, de acordo com o tempo do golpe
+        const progress = 1 - this.attackTimer / SWORD_ATTACK_TIME; //vai de 0 a 1
+        const frame = Math.min(SLASH_FRAME_COUNT - 1, Math.floor(progress * SLASH_FRAME_COUNT));
+
+        //mesma escala de pixel do player (16px -> this.size)
+        const scale = this.size / 16;
+        const width = SLASH_FRAME_WIDTH * scale;
+        const height = SLASH_FRAME_HEIGHT * scale;
+
+        ctx.save();
+        ctx.imageSmoothingEnabled = false;
+        ctx.translate(centerX, centerY);
+        ctx.rotate(this.slashAngle + Math.PI / 2); //o sprite aponta pra cima
+        ctx.scale(this.swordSide, 1);              //espelha quando o golpe vai pro outro lado
+        ctx.drawImage(
+            this.slashImage,
+            0, frame * SLASH_FRAME_HEIGHT, SLASH_FRAME_WIDTH, SLASH_FRAME_HEIGHT,
+            -width / 2, -height - 12, width, height
+        );
+        ctx.restore();
+    }
 
 } //End de Player ----------------
 

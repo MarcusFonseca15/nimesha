@@ -26,6 +26,10 @@ const mouse = { x: 0, y: 0, screenX: -1, screenY: -1, clicked: false };
 
 let activeButtons = {};
 
+//TRANSIÇÃO DO MENU PRO JOGO (fade out do menu + fade in do jogo)
+const FADE_TIME = 0.5; //segundos de cada metade
+let fadeTimer = 0;
+
 //Configuraçao do MUNDO do jogo (TAMANHO DO MAPA)
 const WORLD = {
     width: 2000,
@@ -68,6 +72,15 @@ playerImage.src = 'assets/player-sheet.png';
 //inicializa player no meio e embaixo do mundo
 const player = new Player(0, 0);
 player.image = playerImage;
+
+//Sprite da espada (aparece quando o player pega a espada)
+const swordImage = new Image();
+swordImage.src = 'assets/sword.png';
+player.swordImage = swordImage;
+
+const slashImage = new Image();
+slashImage.src = 'assets/slash.png';
+player.slashImage = slashImage;
 player.x = (WORLD.width - player.size) / 2;
 player.y = WORLD.height - player.size;
 camera.update(player);
@@ -120,17 +133,32 @@ function draw() {
     ctx.restore();
     //FIM DO MUNDO (CAMERA VOLTA)
 
+    //na primeira metade da transição o menu continua na tela (escurecendo)
+    const menuOnScreen = gameState === GAME_STATE.MENU ||
+        (gameState === GAME_STATE.FADING && fadeTimer < FADE_TIME);
+
     //OVERLAY DE PAUSE
-    if (gameState === GAME_STATE.MENU) {
-        activeButtons = UI.drawMenu(ctx, canvas.width, canvas.height, configInput,
-            { x: mouse.screenX, y: mouse.screenY });
+    if (menuOnScreen) {
+        //durante a transição o mouse não faz hover nos botões
+        const menuMouse = gameState === GAME_STATE.MENU
+            ? { x: mouse.screenX, y: mouse.screenY }
+            : { x: -1, y: -1 };
+        activeButtons = UI.drawMenu(ctx, canvas.width, canvas.height, configInput, menuMouse);
     } else if (gameState === GAME_STATE.PAUSED) {
         ctx.fillStyle = '#4c2ae3bf';
         ctx.fillRect(0, 0, canvas.width, canvas.height);
     }
 
-    if (gameState === GAME_STATE.PLAYING || gameState === GAME_STATE.PAUSED) {
+    if (!menuOnScreen) {
         UI.drawHealth(ctx, player);
+    }
+
+    //"Press E" quando o player está perto de algo interativo
+    if (gameState === GAME_STATE.PLAYING) {
+        const playerBounds = player.getBoundingBox(player.x, player.y);
+        if (LevelManager.checkManualInteraction(playerBounds, isDreamWorld, true)) {
+            UI.drawInteractHint(ctx, player.x - camera.x + player.size / 2, player.y - camera.y - 14);
+        }
     }
 
     ctx.fillStyle = '#0f102f';
@@ -148,6 +176,18 @@ function draw() {
         ctx.fillText('JOGANDO', 16, 24);
         ctx.fillText('WASD para mover - P para pausar', 16, 48);
     }
+
+    //TRANSIÇÃO: tela preta que aparece (fade out) e depois some (fade in)
+    if (gameState === GAME_STATE.FADING) {
+        let alpha;
+        if (fadeTimer < FADE_TIME) {
+            alpha = fadeTimer / FADE_TIME;                   //menu escurecendo: 0 -> 1
+        } else {
+            alpha = 1 - (fadeTimer - FADE_TIME) / FADE_TIME; //jogo clareando: 1 -> 0
+        }
+        ctx.fillStyle = `rgba(0, 0, 0, ${alpha})`;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
 } //End de draw
 
 function gameLoop(timestamp) {
@@ -162,6 +202,22 @@ function gameLoop(timestamp) {
         enemies.forEach(enemy => enemy.update(deltaTime, player, isDreamWorld));
 
         camera.update(player);
+
+        //espada mira no mouse e ataca no clique
+        if (mouse.screenX >= 0) {
+            player.aimAt(mouse.screenX + camera.x, mouse.screenY + camera.y);
+        }
+        if (mouse.clicked) {
+            player.attack();
+        }
+    }
+
+    //TRANSIÇÃO: quando acaba o fade, começa o jogo
+    if (gameState === GAME_STATE.FADING) {
+        fadeTimer += deltaTime;
+        if (fadeTimer >= FADE_TIME * 2) {
+            gameState = GAME_STATE.PLAYING;
+        }
     }
 
     draw();
@@ -195,7 +251,7 @@ window.addEventListener('keydown', (event) => {
     }
 
     //INTERAGIR COM OBJETO
-    if (event.code = 'KeyE' && !event.repeat && gameState === GAME_STATE.PLAYING){
+    if (event.code === 'KeyE' && !event.repeat && gameState === GAME_STATE.PLAYING){
         const playerBounds = player.getBoundingBox(player.x, player.y);
         LevelManager.checkManualInteraction(playerBounds, isDreamWorld);
     }
@@ -249,7 +305,8 @@ canvas.addEventListener('click', (event) => {
             activeButtons,
             {
                 onStart: () => {
-                    gameState = GAME_STATE.PLAYING;
+                    gameState = GAME_STATE.FADING; //começa a transição (vira PLAYING no fim)
+                    fadeTimer = 0;
                     canvas.style.cursor = 'default';
                     SoundManager.startBGM();
                 },

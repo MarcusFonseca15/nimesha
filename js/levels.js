@@ -380,17 +380,19 @@ const LevelManager = {
     },
 
     //OBJETOS DE INTERAÇÃO MANUAL (BOTAO DE AÇÃO)
-    checkManualInteraction(playerBounds, isDreamWorld) {
+    //onlyCheck = true: só diz se tem algo pra interagir (usado pro aviso "Press E"), sem ativar
+    checkManualInteraction(playerBounds, isDreamWorld, onlyCheck = false) {
         if (!this.currentLevelData) return false;
 
         const mapGrid = isDreamWorld ? this.currentLevelData.dimensaoB : this.currentLevelData.dimensaoA;
 
-        // Expande levemente a bounding box para permitir interagir estando rente ao objeto
+        // Expande a bounding box para permitir interagir estando perto do objeto
+        const range = 24; //distância de alcance em pixels (meio tile)
         const interactBounds = {
-            x: playerBounds.x - 4,
-            y: playerBounds.y - 4,
-            width: playerBounds.width + 8,
-            height: playerBounds.height + 8
+            x: playerBounds.x - range,
+            y: playerBounds.y - range,
+            width: playerBounds.width + range * 2,
+            height: playerBounds.height + range * 2
         };
 
         const startTileX = Math.floor(interactBounds.x / this.renderTileSize);
@@ -416,7 +418,9 @@ const LevelManager = {
                     };
 
                     if (this.isAABBCollision(interactBounds, tileBounds)) {
-                        this.objectEffect(blocoInfo.glifo, tileX, tileY, isDreamWorld);
+                        if (!onlyCheck) {
+                            this.objectEffect(blocoInfo.glifo, tileX, tileY, isDreamWorld);
+                        }
                         return true; //Interagiu com sucesso
                     }
                 }
@@ -513,8 +517,17 @@ const LevelManager = {
 
             case 'sword':
                 //equipar espada
-                //remover espada e trasngorma em chao
-                // this.setTileAt(tileX, tileY, '.', isDreamWorld);
+                player.hasSword = true;
+
+                //remover espada e transforma em chão (nas duas dimensões, se ela estiver nas duas)
+                const floorChar = this.currentLevelData.blocos.find(b => b.categoria === 'floor').char;
+                const swordChar = isDreamWorld ? this.currentLevelData.dimensaoB[tileY][tileX] : this.currentLevelData.dimensaoA[tileY][tileX];
+                if (this.currentLevelData.dimensaoA[tileY][tileX] === swordChar) {
+                    this.setTileAt(tileX, tileY, floorChar, false);
+                }
+                if (this.currentLevelData.dimensaoB[tileY][tileX] === swordChar) {
+                    this.setTileAt(tileX, tileY, floorChar, true);
+                }
                 break;
         }
             
