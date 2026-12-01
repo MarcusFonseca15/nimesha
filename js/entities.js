@@ -97,6 +97,7 @@ class Player {
             }
         }
 
+        LevelManager.suffocation(this, isDreamWorld, deltaTime);
         // ATUALIZAÇÃO DA ANIMAÇÃO DO PLAYER ------------
         if (this.isMoving) {
             this.animationTimer += deltaTime;
@@ -265,6 +266,7 @@ class Enemy {
             }
         }
 
+        LevelManager.suffocation(this, isDreamWorld, deltaTime);
         this.checkPlayerCollision(player);
     } // End de update
 
