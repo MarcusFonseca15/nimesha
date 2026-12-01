@@ -27,7 +27,6 @@ O cursor e os cliques no Canvas são convertidos para coordenadas do mundo e arm
 - O Canvas principal mede **900 × 700** pixels.
 - O personagem começa no centro horizontal, perto da borda inferior do mundo.
 - A câmera acompanha o personagem e é limitada pelas bordas do mapa para não mostrar áreas fora do mundo.
-- O terreno usa `yellow_grass.png` ou `blue_grass.png`, repetidos pelo mapa. Se a textura da dimensão atual ainda não estiver disponível, é usada uma cor de fallback.
 
 ## Sistema de Dimensões e Troca de Estado
 Pressionar `Espaço` alterna a dimensão ativa enquanto o jogo está em andamento. Isso troca o terreno e determina quais inimigos são desenhados e atualizados.
