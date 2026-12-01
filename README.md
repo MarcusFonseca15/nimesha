@@ -76,10 +76,9 @@ As configurações opcionais incluem `size` (padrão `35`), `speed` (padrão `12
 Ao pressionar `P`, o movimento e a atualização dos inimigos são suspensos. O Canvas exibe uma sobreposição de pausa e a instrução para retomar. Pressionar `P` novamente continua o jogo.
 
 ## Arquivos e recursos
-- `index.html`: cria os dois Canvas (jogo e minimapa), define o posicionamento e carrega os scripts do jogo.
+- `index.html`: cria o Canvas do jogo e carrega os scripts.
 - `js/entities.js`: implementa o personagem e os inimigos.
 - `js/main.js`: configura o mundo e a câmera, carrega as texturas, controla entradas e executa o loop do jogo.
-- `js/topview.js`: desenha e atualiza o minimapa.
 
 # EM DESENVOLVIMENTO
 Ainda não há sistema de fases, itens, combate ou vida implementados. A interface atual se limita às instruções de controle e ao estado de pausa desenhados no Canvas.
