@@ -282,7 +282,7 @@ class Player {
         //Renegerar de 1min
         if(this.hp < this.maxHp){
             this.regeneraTimer += deltaTime;
-            if(this.regeneraTimer>=30.0){
+            if(this.regeneraTimer>=20.0){
                 this.hp = Math.min(this.maxHp, this.hp + 1);
                 this.regeneraTimer=0;
             }
@@ -446,7 +446,7 @@ class Enemy {
         if (this.hp <= 0) {
             this.hp = 0;
             this.isDying = true; //so explode quando o knockback acabar
-            SoundManager.sfx('enemyDeath');
+            SoundManager.sfx('enemy_death');
         }
     }
 

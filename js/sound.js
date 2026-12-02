@@ -23,6 +23,7 @@ const SoundManager = {
             'gem_collect': 'assets/sounds/gem_collect.wav',
             'damage': 'assets/sounds/damage.wav',
             'death': 'assets/sounds/death.wav',
+            'enemy_death': 'assets/sounds/enemy_death.wav',
             'blink': 'assets/sounds/blink.wav',
             'sword_grab': 'assets/sounds/sword_grab.wav',
             'sword_miss': 'assets/sounds/sword_miss.wav',
