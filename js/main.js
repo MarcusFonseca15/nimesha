@@ -174,7 +174,6 @@ function draw() {
     } else if (gameState === GAME_STATE.PLAYING) {
         ctx.textAlign = 'left';
         ctx.font = '16px sans-serif';
-        ctx.fillText('JOGANDO', 16, 56);
     }
 
     //FADE: tela preta aparece e depois some
@@ -268,7 +267,8 @@ window.addEventListener('keydown', (event) => {
     if (event.code === 'Space') {
         event.preventDefault(); //impede de rolar a pagina
 
-        if(!event.repeat && gameState === GAME_STATE.PLAYING && !player.isDead) {
+        if (!event.repeat && gameState === GAME_STATE.PLAYING &&
+            !player.isDead && player.trySwitchDimension()) {
             isDreamWorld = !isDreamWorld;
             SoundManager.sfx('blink');
 

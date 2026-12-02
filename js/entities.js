@@ -4,6 +4,7 @@ const PLAYER_FRAME_DURATION = 0.12;
 
 const SWORD_ATTACK_TIME = 0.2; //tempo do golpe em seg
 const SWORD_SWING = 1.2;       //o quanto a espada gira no golpe (radiano)
+const DIMENSION_SWITCH_COOLDOWN = 0.5;
 
 //slash.png tem 4 frames de 32x16 empilhados
 const SLASH_FRAME_WIDTH = 32;
@@ -103,6 +104,7 @@ class Player {
         this.flashTimer = 0; //flash branco qnd toma dano
         this.regeneraTimer = 0; //1min
         this.isDead = false;
+        this.dimensionSwitchCooldownTimer = 0;
 
         //ESPADA
         this.hasSword = false;
@@ -120,6 +122,12 @@ class Player {
         const centerX = this.x + this.size / 2;
         const centerY = this.y + this.size / 2;
         this.aimAngle = Math.atan2(targetY - centerY, targetX - centerX);
+    }
+
+    trySwitchDimension() {
+        if (this.dimensionSwitchCooldownTimer > 0) return false;
+        this.dimensionSwitchCooldownTimer = DIMENSION_SWITCH_COOLDOWN;
+        return true;
     }
 
     attack(enemies, isDreamWorld) {
@@ -215,6 +223,7 @@ class Player {
         this.isDead = false;
         this.hasSword = false; //a espada volta pro mapa quando a fase recarrega
         this.hitCooldownTimer = 0;
+        this.dimensionSwitchCooldownTimer = 0;
         this.flashTimer = 0;
         this.regeneraTimer = 0;
         this.attackTimer = 0;
@@ -266,6 +275,10 @@ class Player {
         //TIMERS DE VIDA --------------
         if(this.hitCooldownTimer > 0){
             this.hitCooldownTimer -= deltaTime;
+        }
+
+        if (this.dimensionSwitchCooldownTimer > 0) {
+            this.dimensionSwitchCooldownTimer -= deltaTime;
         }
 
         if (this.flashTimer > 0) {
@@ -637,6 +650,7 @@ class Enemy {
         const centerY = this.y + this.size / 2;
 
         //-------------RAIO DE DETECÇÃO (DEBUG)----------------
+        /*
         ctx.save();
         ctx.beginPath();
         ctx.arc(centerX, centerY, this.detectionRadius, 0, Math.PI * 2);
@@ -650,6 +664,7 @@ class Enemy {
         ctx.stroke();
         ctx.fill();
         ctx.restore();
+        */
         //-----------------------------------------------------
 
         //DESENHO DO INIMIGO
