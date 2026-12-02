@@ -557,6 +557,7 @@ const LevelManager = {
             case 'sword':
                 //pega a espada
                 player.hasSword = true;
+                SoundManager.sfx('sword_grab');
 
                 //tira a espada do mapa e vira chao
                 const floorChar = this.currentLevelData.blocos.find(b => b.categoria === 'floor').char;

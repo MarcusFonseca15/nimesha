@@ -189,7 +189,7 @@ function gameLoop(timestamp) {
             player.aimAt(mouse.screenX + camera.x, mouse.screenY + camera.y);
         }
         if (mouse.clicked) {
-            player.attack();
+            player.attack(enemies, isDreamWorld);
         }
     }
 

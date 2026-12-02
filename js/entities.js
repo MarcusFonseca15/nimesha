@@ -46,11 +46,48 @@ class Player {
         this.aimAngle = Math.atan2(targetY - centerY, targetX - centerX);
     }
 
-    attack() {
-        if (!this.hasSword || this.attackTimer > 0) return;
+    attack(enemies, isDreamWorld) {
+        if (!this.hasSword || this.attackTimer > 0) return false;
         this.swordSide = -this.swordSide; //troca o lado
         this.attackTimer = SWORD_ATTACK_TIME;
         this.slashAngle = this.aimAngle;
+
+        const hitEnemies = enemies.filter(enemy =>
+            this.isEnemyInSwordArc(enemy, isDreamWorld)
+        );
+
+        if (hitEnemies.length > 0) {
+            hitEnemies.forEach(enemy => enemy.takeDamage(1));
+            SoundManager.sfx('sword_hit');
+        } else {
+            SoundManager.sfx('sword_miss');
+        }
+
+        return true;
+    }
+
+    isEnemyInSwordArc(enemy, isDreamWorld) {
+        if (!enemy.isAlive) return false;
+
+        const currentDimension = isDreamWorld ? 'blue' : 'yellow';
+        if (enemy.dimension !== 'both' && enemy.dimension !== currentDimension) return false;
+
+        const centerX = this.x + this.size / 2;
+        const centerY = this.y + this.size / 2;
+        const enemyCenterX = enemy.x + enemy.size / 2;
+        const enemyCenterY = enemy.y + enemy.size / 2;
+        const deltaX = enemyCenterX - centerX;
+        const deltaY = enemyCenterY - centerY;
+        const distance = Math.hypot(deltaX, deltaY);
+        const angle = Math.atan2(deltaY, deltaX);
+        const angleDifference = Math.atan2(
+            Math.sin(angle - this.aimAngle),
+            Math.cos(angle - this.aimAngle)
+        );
+
+        return distance >= this.size * 0.2 &&
+            distance <= this.size * 1.5 + enemy.size / 2 &&
+            Math.abs(angleDifference) <= SWORD_SWING;
     }
 
     getBoundingBox(targetX, targetY){

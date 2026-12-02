@@ -23,8 +23,13 @@ const SoundManager = {
             'gem_collect': 'assets/sounds/gem_collect.wav',
             'damage': 'assets/sounds/damage.wav',
             'blink': 'assets/sounds/blink.wav',
-            //pegar espada
-            //atacar
+            'sword_grab': 'assets/sounds/sword_grab.wav',
+            'sword_miss': 'assets/sounds/sword_miss.wav',
+            'sword_hit': {
+                hit1: 'assets/sounds/sword_hit1.wav',
+                hit2: 'assets/sounds/sword_hit2.wav',
+                hit3: 'assets/sounds/sword_hit3.wav'
+            },
             //parede quebrar
             //woosh avanço do Crusher
             //pisar na placa
@@ -32,9 +37,13 @@ const SoundManager = {
         };
 
         for (const [key, path] of Object.entries(sfxFiles)) {
-            const audio = new Audio(path);
-            audio.volume = this.sfxVolume;
-            this.soundEffectList[key] = audio;
+            const paths = typeof path === 'string' ? [path] : Object.values(path);
+            const sounds = paths.map(file => {
+                const audio = new Audio(file);
+                audio.volume = this.sfxVolume;
+                return audio;
+            });
+            this.soundEffectList[key] = sounds.length === 1 ? sounds[0] : sounds;
         }
     },
 
@@ -56,7 +65,12 @@ const SoundManager = {
 
     //EFEITOS SONOROS ------------
     sfx(name) {
-        const sound = this.soundEffectList[name];
+        const sounds = this.soundEffectList[name];
+
+        //aleatorizar escolha de som em array de multiplos
+        const sound = Array.isArray(sounds)
+            ? sounds[Math.floor(Math.random() * sounds.length)]
+            : sounds;
         if (sound) {
             //cria outro elemento de audio pra permitir sons multiplos
             const clone = sound.cloneNode();
