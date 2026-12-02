@@ -36,7 +36,6 @@ const SoundManager = {
             //woosh avanço do Crusher
             'crusher_hush': 'assets/sounds/crusher_hush.wav',
             //pisar na placa
-            //morrer
         };
 
         for (const [key, path] of Object.entries(sfxFiles)) {
