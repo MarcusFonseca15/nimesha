@@ -204,7 +204,7 @@ class Player {
         this.isDead = true;
         spawnExplosion(this.x + this.size / 2, this.y + this.size / 2);
         camera.shakeTimer = 0.3;
-        SoundManager.sfx('damage');
+        SoundManager.sfx('death');
     }
 
     //reseta o player pro restart
@@ -282,7 +282,7 @@ class Player {
         //Renegerar de 1min
         if(this.hp < this.maxHp){
             this.regeneraTimer += deltaTime;
-            if(this.regeneraTimer>=40.0){
+            if(this.regeneraTimer>=30.0){
                 this.hp = Math.min(this.maxHp, this.hp + 1);
                 this.regeneraTimer=0;
             }
@@ -411,12 +411,12 @@ class Enemy {
 
         const isDuo = this.dimension === 'both';//monoDim, duoDim, both
         this.hp = options.hp || 3; //morre com 3 hits de espada
-        this.atk = (this.type === 'crusher') ? 2 : 1;
-        this.speed = options.speed || ((this.type === 'crusher') ? 150 : 80);
+        this.atk = (this.type === 'stalker') ? 2 : 1;
+        this.speed = (options.speed || ((this.type === 'stalker') ? 150 : 80)) * 1.3;
 
         //Estados patrolling, chasing ou returning
         this.state = 'patrolling';
-        this.detectionRadius = options.detectionRadius || 180;
+        this.detectionRadius = options.detectionRadius || 200;
         this.isAlive = true;
         this.flashTimer = 0;
         this.playerContactTimer = 0;

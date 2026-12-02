@@ -22,6 +22,7 @@ const SoundManager = {
         const sfxFiles = {
             'gem_collect': 'assets/sounds/gem_collect.wav',
             'damage': 'assets/sounds/damage.wav',
+            'death': 'assets/sounds/death.wav',
             'blink': 'assets/sounds/blink.wav',
             'sword_grab': 'assets/sounds/sword_grab.wav',
             'sword_miss': 'assets/sounds/sword_miss.wav',
