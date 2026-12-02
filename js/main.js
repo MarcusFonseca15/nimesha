@@ -7,7 +7,8 @@ const GAME_STATE = Object.freeze({
     CUTSCENE: 'cutscene',
     FADING: 'transicao',
     PLAYING: 'jogando',
-    PAUSED: 'pausado'
+    PAUSED: 'pausado',
+    DEAD: 'morto'
 });
 
 //Mostrar menu
@@ -29,6 +30,10 @@ let activeButtons = {};
 //FADE do menu pro jogo
 const FADE_TIME = 0.5; //tempo de cada metade do fade
 let fadeTimer = 0;
+
+//tempo das particulas na tela antes de escurecer pro restart
+const DEATH_DELAY = 0.8;
+let deathTimer = 0;
 
 //Configuraçao do MUNDO do jogo (TAMANHO DO MAPA)
 const WORLD = {
@@ -110,19 +115,35 @@ loadLevelNumber(1).catch(error => {
     console.error('Não foi possível carregar a fase 1:', error);
 });
 
+//RESTART - recarrega a fase e clareia a tela
+function restartGame() {
+    player.respawn();
+    isDreamWorld = false;
+    SoundManager.swapDimensionMusic(false);
+    particles.length = 0;
+    deathTimer = 0;
+    loadLevelNumber(LevelManager.currentLevelIndex);
+
+    gameState = GAME_STATE.FADING;
+    fadeTimer = FADE_TIME; //pula a parte do menu, só clareia
+}
+
 function draw() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
     //MUNDO --------------------
     ctx.save();
-    //SCREEN SHAKE (mexe a camera aleatoriamente)
+    //SCREEN SHAKE
     let shakeX = 0;
     let shakeY = 0;
     if (camera.shakeTimer > 0) {
         shakeX = (Math.random() * 2 - 1) * camera.shakeStrength;
         shakeY = (Math.random() * 2 - 1) * camera.shakeStrength;
     }
-    ctx.translate(-camera.x + shakeX, -camera.y + shakeY);
+    //segura o shake dentro do mapa, senao aparece borda branca
+    const viewX = Math.min(Math.max(0, camera.x - shakeX), WORLD.width - camera.width);
+    const viewY = Math.min(Math.max(0, camera.y - shakeY), WORLD.height - camera.height);
+    ctx.translate(-viewX, -viewY);
 
     //matriz de blocos da dimensão ativa
     LevelManager.drawMap(ctx, isDreamWorld);
@@ -130,6 +151,8 @@ function draw() {
     player.draw(ctx);
 
     enemies.forEach(enemy => enemy.draw(ctx, isDreamWorld));
+
+    drawParticles(ctx);
     
     ctx.restore();
     //FIM DO MUNDO (CAMERA VOLTA)
@@ -155,7 +178,7 @@ function draw() {
     }
 
     //tecla E qnd ta perto de algo interativo
-    if (gameState === GAME_STATE.PLAYING) {
+    if (gameState === GAME_STATE.PLAYING && !player.isDead) {
         const playerBounds = player.getBoundingBox(player.x, player.y);
         if (LevelManager.checkManualInteraction(playerBounds, isDreamWorld, true)) {
             UI.drawInteractHint(ctx, player.x - camera.x + player.size / 2, player.y - camera.y - 14);
@@ -189,6 +212,11 @@ function draw() {
         ctx.fillStyle = `rgba(0, 0, 0, ${alpha})`;
         ctx.fillRect(0, 0, canvas.width, canvas.height);
     }
+
+    //TELA DE RESTART
+    if (gameState === GAME_STATE.DEAD) {
+        UI.drawDeathScreen(ctx, canvas.width, canvas.height, Math.min(1, fadeTimer / FADE_TIME));
+    }
 } //End de draw
 
 function gameLoop(timestamp) {
@@ -198,9 +226,13 @@ function gameLoop(timestamp) {
     lastFrameTime = timestamp;
 
     if (gameState === GAME_STATE.PLAYING) {
-        player.update(deltaTime, keys, WORLD.width, WORLD.height, isDreamWorld, ctx);
+        if (!player.isDead) {
+            player.update(deltaTime, keys, WORLD.width, WORLD.height, isDreamWorld, ctx);
+        }
 
         enemies.forEach(enemy => enemy.update(deltaTime, player, isDreamWorld));
+
+        updateParticles(deltaTime);
 
         camera.update(player);
 
@@ -212,9 +244,22 @@ function gameLoop(timestamp) {
         if (mouse.screenX >= 0) {
             player.aimAt(mouse.screenX + camera.x, mouse.screenY + camera.y);
         }
-        if (mouse.clicked) {
-            player.attack();
+        if (mouse.clicked && !player.isDead && player.attack()) {
+            player.hitEnemies(enemies, isDreamWorld);
         }
+
+        //player morreu, espera as particulas e escurece
+        if (player.isDead) {
+            deathTimer += deltaTime;
+            if (deathTimer >= DEATH_DELAY) {
+                gameState = GAME_STATE.DEAD;
+                fadeTimer = 0;
+            }
+        }
+    }
+
+    if (gameState === GAME_STATE.DEAD) {
+        fadeTimer += deltaTime;
     }
 
     //acabou o fade, começa o jogo
@@ -247,7 +292,7 @@ window.addEventListener('keydown', (event) => {
     if (event.code === 'Space') {
         event.preventDefault(); //impede de rolar a pagina
 
-        if(!event.repeat && gameState === GAME_STATE.PLAYING) {
+        if(!event.repeat && gameState === GAME_STATE.PLAYING && !player.isDead) {
             isDreamWorld = !isDreamWorld;
             SoundManager.sfx('blink');
 
@@ -256,14 +301,19 @@ window.addEventListener('keydown', (event) => {
     }
 
     //INTERAGIR COM OBJETO
-    if (event.code === 'KeyE' && !event.repeat && gameState === GAME_STATE.PLAYING){
+    if (event.code === 'KeyE' && !event.repeat && gameState === GAME_STATE.PLAYING && !player.isDead){
         const playerBounds = player.getBoundingBox(player.x, player.y);
         LevelManager.checkManualInteraction(playerBounds, isDreamWorld);
     }
 
     //Pause e impede repetir enqt pressiona
-    if (event.code === 'KeyP' && !event.repeat) {
+    if (event.code === 'KeyP' && !event.repeat && gameState !== GAME_STATE.DEAD) {
         togglePause();
+    }
+
+    //R reinicia, mas so depois que escureceu tudo
+    if (event.code === 'KeyR' && gameState === GAME_STATE.DEAD && fadeTimer >= FADE_TIME) {
+        restartGame();
     }
 });
 
@@ -303,6 +353,14 @@ canvas.addEventListener('click', (event) => {
     const rect = canvas.getBoundingClientRect();
     const screenX = (event.clientX - rect.left) * canvas.width / rect.width;
     const screenY = (event.clientY - rect.top) * canvas.height / rect.height;
+
+    //clique tambem reinicia
+    if (gameState === GAME_STATE.DEAD) {
+        if (fadeTimer >= FADE_TIME) {
+            restartGame();
+        }
+        return;
+    }
 
     if (gameState === GAME_STATE.MENU) {
         UI.handleMenuClick(

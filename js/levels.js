@@ -257,7 +257,7 @@ const LevelManager = {
 
     //carregar sprites do JSON
     initTiles(jsonBlocos, onComplete) {
-        this.tileCache = { yellow: {}, blue: {} };
+        //reaproveita o cache, senao no restart aparece as cores solidas
         this.tilesLoadedCount = 0;
 
         // Filtra símbolos únicos do JSON
@@ -269,7 +269,8 @@ const LevelManager = {
                 allSymbols.push(...b.frames);
             }
         });
-        const uniqueSymbols = [...new Set(allSymbols)];
+        //só carrega os que ainda não tão no cache
+        const uniqueSymbols = [...new Set(allSymbols)].filter(symbol => !this.tileCache.yellow[symbol]);
         this.totalTilesToLoad = uniqueSymbols.length;
 
         if (this.totalTilesToLoad === 0) {
@@ -597,6 +598,7 @@ const LevelManager = {
         const startTileY = Math.floor(bounds.y / this.renderTileSize);
         const endTileY = Math.floor((bounds.y + bounds.height - 1) / this.renderTileSize);
         let isInsideSolid = false;
+        const isPlayer = entity instanceof Player;
 
         for (let tileY = startTileY; tileY <= endTileY && !isInsideSolid; tileY++) {
             for (let tileX = startTileX; tileX <= endTileX; tileX++) {
@@ -607,7 +609,8 @@ const LevelManager = {
 
                 const charAtPos = mapGrid[tileY][tileX];
                 const blocoInfo = this.currentLevelData.blocos.find(b => b.char === charAtPos);
-                if (blocoInfo && blocoInfo.categoria === 'solid') {
+                //player morre no vazio tambem (trocou de dimensao em cima de buraco)
+                if (blocoInfo && (blocoInfo.categoria === 'solid' || (isPlayer && blocoInfo.categoria === 'void'))) {
                     const tileBounds = {
                         x: tileX * this.renderTileSize,
                         y: tileY * this.renderTileSize,
@@ -622,15 +625,13 @@ const LevelManager = {
             }
         }
 
-        if (!isInsideSolid) {
-            entity.suffocationTimer = 0;
-            return;
-        }
+        if (!isInsideSolid) return;
 
-        entity.suffocationTimer = (entity.suffocationTimer || 0) + deltaTime;
-        if (entity.suffocationTimer >= 1) {
-            entity.suffocationTimer %= 1;
-            entity.takeDamage(entity instanceof Player ? 1 : 99);
+        //morre na hora, player perde as 3 vidas e o inimigo explode
+        if (isPlayer) {
+            entity.die();
+        } else {
+            entity.takeDamage(entity.hp);
         }
     },
     //RENDERIZAR MAPA DA DIMENSÃO ATIVA

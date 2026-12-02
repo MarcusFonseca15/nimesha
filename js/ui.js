@@ -97,6 +97,23 @@ const UI = {
         ctx.fillText(text, x, y);
     },
 
+    //TELA DE MORTE, o texto vai aparecendo junto com o preto
+    drawDeathScreen(ctx, canvasWidth, canvasHeight, alpha) {
+        ctx.save();
+        ctx.fillStyle = `rgba(0, 0, 0, ${alpha})`;
+        ctx.fillRect(0, 0, canvasWidth, canvasHeight);
+
+        ctx.globalAlpha = alpha;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#ffffec';
+        ctx.font = 'bold 40px sans-serif';
+        ctx.fillText('VOCÊ MORREU', canvasWidth / 2, canvasHeight / 2 - 20);
+        ctx.font = '16px sans-serif';
+        ctx.fillText('clique ou aperte R pra recomeçar', canvasWidth / 2, canvasHeight / 2 + 30);
+        ctx.restore();
+    },
+
     isButtonClicked(mouse, btn) {
         if (!btn) {
             return false;
