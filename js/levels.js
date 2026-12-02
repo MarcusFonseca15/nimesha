@@ -558,6 +558,7 @@ const LevelManager = {
             case 'sword':
                 //pega a espada
                 player.hasSword = true;
+                SoundManager.sfx('sword_grab');
 
                 //tira a espada do mapa e vira chao
                 const floorChar = this.currentLevelData.blocos.find(b => b.categoria === 'floor').char;
@@ -572,7 +573,7 @@ const LevelManager = {
         }
             
     },
-
+    
     //ANIMAÇÃO DE TILES (ex: folhinhas)
     //cada tile usa a posição (x, y) pra ter um atraso e uma velocidade próprios,
     //assim os tiles iguais não ficam sincronizados

@@ -121,35 +121,51 @@ class Player {
         this.aimAngle = Math.atan2(targetY - centerY, targetX - centerX);
     }
 
-    attack() {
+    attack(enemies, isDreamWorld) {
         if (!this.hasSword || this.attackTimer > 0) return false;
         this.swordSide = -this.swordSide; //troca o lado
         this.attackTimer = SWORD_ATTACK_TIME;
         this.slashAngle = this.aimAngle;
-        return true; //golpe saiu
+
+        const hitEnemies = enemies.filter(enemy =>
+            this.isEnemyInSwordArc(enemy, isDreamWorld)
+        );
+
+        if (hitEnemies.length > 0) {
+            //knockback na direção do golpe
+            const dirX = Math.cos(this.slashAngle);
+            const dirY = Math.sin(this.slashAngle);
+            hitEnemies.forEach(enemy => enemy.takeDamage(1, dirX, dirY));
+            SoundManager.sfx('sword_hit');
+        } else {
+            SoundManager.sfx('sword_miss');
+        }
+
+        return true;
     }
 
-    //bate nos inimigos que tão na frente do golpe
-    hitEnemies(enemies, isDreamWorld) {
-        const dirX = Math.cos(this.slashAngle);
-        const dirY = Math.sin(this.slashAngle);
-        //centro do golpe, mais ou menos onde o slash aparece
-        const reach = this.size / 2 + 12;
-        const hitX = this.x + this.size / 2 + dirX * reach;
-        const hitY = this.y + this.size / 2 + dirY * reach;
+    isEnemyInSwordArc(enemy, isDreamWorld) {
+        if (!enemy.isAlive || enemy.isDying) return false; //morrendo nao leva hit de novo
+
         const currentDimension = isDreamWorld ? 'blue' : 'yellow';
+        if (enemy.dimension !== 'both' && enemy.dimension !== currentDimension) return false;
 
-        enemies.forEach(enemy => {
-            if (!enemy.isAlive || enemy.isDying) return;
-            //inimigo da outra dimensão não leva hit
-            if (enemy.dimension !== 'both' && enemy.dimension !== currentDimension) return;
+        const centerX = this.x + this.size / 2;
+        const centerY = this.y + this.size / 2;
+        const enemyCenterX = enemy.x + enemy.size / 2;
+        const enemyCenterY = enemy.y + enemy.size / 2;
+        const deltaX = enemyCenterX - centerX;
+        const deltaY = enemyCenterY - centerY;
+        const distance = Math.hypot(deltaX, deltaY);
+        const angle = Math.atan2(deltaY, deltaX);
+        const angleDifference = Math.atan2(
+            Math.sin(angle - this.aimAngle),
+            Math.cos(angle - this.aimAngle)
+        );
 
-            const enemyX = enemy.x + enemy.size / 2;
-            const enemyY = enemy.y + enemy.size / 2;
-            if (Math.hypot(enemyX - hitX, enemyY - hitY) < this.size * 0.7 + enemy.size / 2) {
-                enemy.takeDamage(1, dirX, dirY);
-            }
-        });
+        return distance >= this.size * 0.2 &&
+            distance <= this.size * 1.5 + enemy.size / 2 &&
+            Math.abs(angleDifference) <= SWORD_SWING;
     }
 
     getBoundingBox(targetX, targetY){
@@ -176,7 +192,7 @@ class Player {
             }
             this.hitCooldownTimer = 1.0; //bloqueia por 1seg
             this.flashTimer = 0.15; //pisca branco
-            camera.shakeTimer = 0.2; //shake na tela (camera ta no main.js)
+            camera.shakeTimer = 0.2; //shake na tela
             SoundManager.sfx('damage');
         }
     }
