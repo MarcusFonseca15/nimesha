@@ -10,6 +10,80 @@ const SLASH_FRAME_WIDTH = 32;
 const SLASH_FRAME_HEIGHT = 16;
 const SLASH_FRAME_COUNT = 4;
 
+//PARTICULAS ----------------
+//particle.png é uma bolinha branca de 8px no meio de um sprite 32x32
+const particleImage = new Image();
+particleImage.src = 'assets/particle.png';
+const particles = [];
+//1 pixel da particula = 3px na tela, igual nos tiles
+const PARTICLE_PIXEL = 3;
+
+//gera a bolinha em varios tamanhos (1 a 16px) quando o sprite carrega
+const particleSprites = [];
+particleImage.onload = () => {
+    for (let n = 1; n <= 16; n++) {
+        const c = document.createElement('canvas');
+        c.width = n;
+        c.height = n;
+        const cctx = c.getContext('2d');
+        cctx.imageSmoothingEnabled = false;
+        cctx.drawImage(particleImage, 12, 12, 8, 8, 0, 0, n, n); //recorta só a bolinha do sprite
+        particleSprites[n] = c;
+    }
+};
+
+function spawnExplosion(x, y) {
+    //pixels = largura da bolinha
+    particles.push({ x, y, vx: 0, vy: 0, pixels: 16, life: 0.1, maxLife: 0.1 });
+
+    for (let i = 0; i < 10; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 100 + Math.random() * 200;
+        const life = 0.3 + Math.random() * 0.3;
+        particles.push({
+            x, y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            pixels: 2 + Math.floor(Math.random() * 7), //de 2 a 8 pixels
+            life, maxLife: life
+        });
+    }
+}
+
+function updateParticles(deltaTime) {
+    for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.life -= deltaTime;
+        if (p.life <= 0) {
+            particles.splice(i, 1); //acabou, tira da lista
+            continue;
+        }
+        p.x += p.vx * deltaTime;
+        p.y += p.vy * deltaTime;
+        //vai freando
+        p.vx -= p.vx * Math.min(1, deltaTime * 5);
+        p.vy -= p.vy * Math.min(1, deltaTime * 5);
+    }
+}
+
+function drawParticles(ctx) {
+    ctx.save();
+    ctx.imageSmoothingEnabled = false;
+    particles.forEach(p => {
+        //vai encolhendo 1 pixel por vez até sumir
+        const pixels = Math.ceil(p.pixels * (p.life / p.maxLife));
+        const sprite = particleSprites[pixels];
+        if (!sprite) return; //sprite ainda não carregou
+
+        const size = pixels * PARTICLE_PIXEL;
+        //arredonda pra multiplo de 3 pra alinhar com os pixels dos tiles
+        const drawX = Math.round((p.x - size / 2) / PARTICLE_PIXEL) * PARTICLE_PIXEL;
+        const drawY = Math.round((p.y - size / 2) / PARTICLE_PIXEL) * PARTICLE_PIXEL;
+        ctx.drawImage(sprite, drawX, drawY, size, size);
+    });
+    ctx.restore();
+}
+
 class Player {
     constructor(x, y, size = 45, speed = 230) {
         this.x = x;
@@ -27,6 +101,7 @@ class Player {
         this.hitCooldownTimer = 0; //1min
         this.flashTimer = 0; //flash branco qnd toma dano
         this.regeneraTimer = 0; //1min
+        this.isDead = false;
 
         //ESPADA
         this.hasSword = false;
@@ -57,7 +132,10 @@ class Player {
         );
 
         if (hitEnemies.length > 0) {
-            hitEnemies.forEach(enemy => enemy.takeDamage(1));
+            //knockback na direção do golpe
+            const dirX = Math.cos(this.slashAngle);
+            const dirY = Math.sin(this.slashAngle);
+            hitEnemies.forEach(enemy => enemy.takeDamage(1, dirX, dirY));
             SoundManager.sfx('sword_hit');
         } else {
             SoundManager.sfx('sword_miss');
@@ -67,7 +145,7 @@ class Player {
     }
 
     isEnemyInSwordArc(enemy, isDreamWorld) {
-        if (!enemy.isAlive) return false;
+        if (!enemy.isAlive || enemy.isDying) return false; //morrendo nao leva hit de novo
 
         const currentDimension = isDreamWorld ? 'blue' : 'yellow';
         if (enemy.dimension !== 'both' && enemy.dimension !== currentDimension) return false;
@@ -104,13 +182,41 @@ class Player {
     }
 
     takeDamage(amount){
+        if (this.isDead) return;
         if (this.hitCooldownTimer <=0){
             this.hp = Math.max(0, this.hp - amount);
+            //acabou a vida
+            if (this.hp <= 0) {
+                this.die();
+                return;
+            }
             this.hitCooldownTimer = 1.0; //bloqueia por 1seg
             this.flashTimer = 0.15; //pisca branco
             camera.shakeTimer = 0.2; //shake na tela
             SoundManager.sfx('damage');
         }
+    }
+
+    //player morre e explode em particulas
+    die() {
+        if (this.isDead) return;
+        this.hp = 0;
+        this.isDead = true;
+        spawnExplosion(this.x + this.size / 2, this.y + this.size / 2);
+        camera.shakeTimer = 0.3;
+        SoundManager.sfx('damage');
+    }
+
+    //reseta o player pro restart
+    respawn() {
+        this.hp = this.maxHp;
+        this.isDead = false;
+        this.hasSword = false; //a espada volta pro mapa quando a fase recarrega
+        this.hitCooldownTimer = 0;
+        this.flashTimer = 0;
+        this.regeneraTimer = 0;
+        this.attackTimer = 0;
+        this.swordOffset = 0;
     }
 
 
@@ -197,6 +303,8 @@ class Player {
     } //End de update
 
     draw(ctx) {
+        if (this.isDead) return; //morto nao desenha, so sobra as particulas
+
         //mirando pra cima a espada fica atras do player
         const swordBehind = Math.sin(this.aimAngle) < 0;
         if (swordBehind) {
@@ -302,7 +410,7 @@ class Enemy {
         this.type = type; //stalker ou crusher
 
         const isDuo = this.dimension === 'both';//monoDim, duoDim, both
-        this.hp = options.hp || (isDuo ? 2: 1);
+        this.hp = options.hp || 3; //morre com 3 hits de espada
         this.atk = (this.type === 'crusher') ? 2 : 1;
         this.speed = options.speed || ((this.type === 'crusher') ? 150 : 80);
 
@@ -313,16 +421,31 @@ class Enemy {
         this.flashTimer = 0;
         this.playerContactTimer = 0;
         this.isTouchingPlayer = false;
+
+        //KNOCKBACK
+        this.knockbackX = 0;
+        this.knockbackY = 0;
+
+        //vida zerou: fica branco durante o knockback e depois explode
+        this.isDying = false;
     }
 
-    takeDamage(amount){
-        if (!this.isAlive) return;
+    //dirX/dirY = pra onde ele é empurrado
+    takeDamage(amount, dirX = 0, dirY = 0){
+        if (!this.isAlive || this.isDying) return;
 
         this.hp -= amount;
         this.flashTimer = 0.15;
+        camera.shakeTimer = 0.1; //shake mais curto que o do player
+
+        //empurrão, o update vai freando
+        const knockbackSpeed = 900;
+        this.knockbackX = dirX * knockbackSpeed;
+        this.knockbackY = dirY * knockbackSpeed;
+
         if (this.hp <= 0) {
             this.hp = 0;
-            this.isAlive = false;
+            this.isDying = true; //so explode quando o knockback acabar
             SoundManager.sfx('enemyDeath');
         }
     }
@@ -398,6 +521,23 @@ class Enemy {
 
         // Se for MonoDim. e o jogador estiver na outra dimensão, CONGELA (Save-State)
         if (!isActiveInDimension) return;
+
+        //no knockback ele so é empurrado, nao anda nem ataca
+        if (Math.hypot(this.knockbackX, this.knockbackY) > 50) {
+            this.moveWithCollision(this.knockbackX * deltaTime, this.knockbackY * deltaTime, isDreamWorld);
+            //atrito: perde um pouco da velocidade todo frame
+            const friction = Math.min(1, deltaTime * 12);
+            this.knockbackX -= this.knockbackX * friction;
+            this.knockbackY -= this.knockbackY * friction;
+            return;
+        }
+
+        //acabou o knockback e ta morrendo, entao explode
+        if (this.isDying) {
+            spawnExplosion(this.x + this.size / 2, this.y + this.size / 2);
+            this.isAlive = false;
+            return;
+        }
 
         // Posição central do Inimigo e do Player para cálculo de distância
         const enemyCenterX = this.x + this.size / 2;
@@ -512,10 +652,11 @@ class Enemy {
 
         //DESENHO DO INIMIGO
         ctx.save();
-        if (this.flashTimer > 0) {
+        //branco qnd toma hit e o tempo todo se ta morrendo
+        if (this.flashTimer > 0 || this.isDying) {
             ctx.filter = 'brightness(0) invert(1)';
         }
-        ctx.fillStyle = this.dimension === 'both' 
+        ctx.fillStyle = this.dimension === 'both'
             ? '#ff00ff' //DUODIMENSION
             : (this.dimension === 'yellow' ? '#ff9f43' : '#00d2d3'); // DIMENSAO YELLOW : DREAMWORLD
             
