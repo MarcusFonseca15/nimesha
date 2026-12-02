@@ -98,6 +98,7 @@ class Player {
 
         this.hp = 3;
         this.maxHp = 3;
+        this.crystalCount = 0;
         this.hitCooldownTimer = 0; //1min
         this.flashTimer = 0; //flash branco qnd toma dano
         this.regeneraTimer = 0; //1min
@@ -210,6 +211,7 @@ class Player {
     //reseta o player pro restart
     respawn() {
         this.hp = this.maxHp;
+        this.crystalCount = 0;
         this.isDead = false;
         this.hasSword = false; //a espada volta pro mapa quando a fase recarrega
         this.hitCooldownTimer = 0;
@@ -411,7 +413,7 @@ class Enemy {
 
         const isDuo = this.dimension === 'both';//monoDim, duoDim, both
         this.hp = options.hp || 3; //morre com 3 hits de espada
-        this.atk = (this.type === 'stalker') ? 2 : 1;
+        this.atk = (this.type === 'stalker') ? 1 : 2;
         this.speed = (options.speed || ((this.type === 'stalker') ? 150 : 80)) * 1.3;
 
         //Estados patrolling, chasing ou returning

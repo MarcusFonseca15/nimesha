@@ -18,6 +18,9 @@ optionsHoverImage.src = 'assets/ui/btn_options_hover.png';
 const keyEImage = new Image();
 keyEImage.src = 'assets/ui/key_e.png';
 
+const crystalImage = new Image();
+crystalImage.src = 'assets/tiles/gemCount.png';
+
 //true se a imagem terminou de carregar sem erro
 function imageLoaded(img) {
     return img.complete && img.naturalWidth > 0;
@@ -31,7 +34,7 @@ const UI = {
         const heartHeight = 18;
         const heartGap = 8;
         const startX = 16;
-        const startY = 70;
+        const startY = 18;
 
         ctx.save();
         ctx.lineWidth = 2;
@@ -72,6 +75,45 @@ const UI = {
             ctx.stroke();
         }
 
+        ctx.restore();
+    },
+
+    drawCrystalCounter(ctx, count, canvasWidth) {
+        const iconSize = 28;
+        const margin = 16;
+        const gap = 8;
+        const text = String(count);
+        const centerY = 26;
+
+        ctx.save();
+        ctx.font = 'bold 22px sans-serif';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+
+        const textWidth = ctx.measureText(text).width;
+        const textX = canvasWidth - margin;
+        const iconX = textX - textWidth - gap - iconSize;
+        const iconY = centerY - iconSize / 2;
+
+        ctx.imageSmoothingEnabled = false;
+        if (imageLoaded(crystalImage)) {
+            ctx.drawImage(crystalImage, iconX, iconY, iconSize, iconSize);
+        } else {
+            ctx.beginPath();
+            ctx.moveTo(iconX + iconSize / 2, iconY);
+            ctx.lineTo(iconX + iconSize, centerY);
+            ctx.lineTo(iconX + iconSize / 2, iconY + iconSize);
+            ctx.lineTo(iconX, centerY);
+            ctx.closePath();
+            ctx.fillStyle = '#36bfff';
+            ctx.fill();
+        }
+
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = 'rgba(0, 0, 0, 0.8)';
+        ctx.strokeText(text, textX, centerY);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText(text, textX, centerY);
         ctx.restore();
     },
 

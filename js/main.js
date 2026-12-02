@@ -151,6 +151,7 @@ function draw() {
 
     if (!menuOnScreen) {
         UI.drawHealth(ctx, player);
+        UI.drawCrystalCounter(ctx, player.crystalCount, canvas.width);
     }
 
     //tecla E qnd ta perto de algo interativo
@@ -173,8 +174,7 @@ function draw() {
     } else if (gameState === GAME_STATE.PLAYING) {
         ctx.textAlign = 'left';
         ctx.font = '16px sans-serif';
-        ctx.fillText('JOGANDO', 16, 24);
-        ctx.fillText('WASD para mover - P para pausar', 16, 48);
+        ctx.fillText('JOGANDO', 16, 56);
     }
 
     //FADE: tela preta aparece e depois some

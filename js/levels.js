@@ -535,10 +535,10 @@ const LevelManager = {
                 break;
 
             case 'gem':
-                //cristalCount++
                 //Remover cristal e transforma em chão.
                 const floorInfo = this.currentLevelData.blocos.find(b => b.categoria === 'floor');
                 this.setTileAt(tileX, tileY, floorInfo.char, isDreamWorld);
+                player.crystalCount += 1;
                 SoundManager.sfx('gem_collect');
                 break;
 
