@@ -273,6 +273,7 @@ class Enemy {
         this.state = 'patrolling';
         this.detectionRadius = options.detectionRadius || 180;
         this.isAlive = true;
+        this.flashTimer = 0;
         this.playerContactTimer = 0;
         this.isTouchingPlayer = false;
     }
@@ -281,6 +282,7 @@ class Enemy {
         if (!this.isAlive) return;
 
         this.hp -= amount;
+        this.flashTimer = 0.15;
         if (this.hp <= 0) {
             this.hp = 0;
             this.isAlive = false;
@@ -347,6 +349,12 @@ class Enemy {
     }
 
     update(deltaTime, player, isDreamWorld, ctx) {
+        if (!this.isAlive) return;
+
+        if (this.flashTimer > 0) {
+            this.flashTimer = Math.max(0, this.flashTimer - deltaTime);
+        }
+
         // Checa se o inimigo deve atuar na dimensão atual
         const currentDimension = isDreamWorld ? 'blue' : 'yellow';
         const isActiveInDimension = (this.dimension === 'both') || (this.dimension === currentDimension);
@@ -436,6 +444,8 @@ class Enemy {
     } // End de update
 
     draw(ctx, isDreamWorld) {
+        if (!this.isAlive) return;
+
         const currentDimension = isDreamWorld ? 'blue' : 'yellow';
         const isActiveInDimension = (this.dimension === 'both') || (this.dimension === currentDimension);
 
@@ -464,11 +474,16 @@ class Enemy {
         //-----------------------------------------------------
 
         //DESENHO DO INIMIGO
+        ctx.save();
+        if (this.flashTimer > 0) {
+            ctx.filter = 'brightness(0) invert(1)';
+        }
         ctx.fillStyle = this.dimension === 'both' 
             ? '#ff00ff' //DUODIMENSION
             : (this.dimension === 'yellow' ? '#ff9f43' : '#00d2d3'); // DIMENSAO YELLOW : DREAMWORLD
             
         ctx.fillRect(this.x, this.y, this.size, this.size);
+        ctx.restore();
     } // End de draw
 
 } // End de Enemy ----------------
