@@ -32,6 +32,7 @@ const SoundManager = {
             },
             //parede quebrar
             //woosh avanço do Crusher
+            'crusher_hush': 'assets/sounds/crusher_hush.wav',
             //pisar na placa
             //morrer
         };
