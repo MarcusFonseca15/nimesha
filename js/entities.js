@@ -71,7 +71,7 @@ class Player {
             this.hp = Math.max(0, this.hp - amount);
             this.hitCooldownTimer = 1.0; //bloqueia por 1seg
             this.flashTimer = 0.15; //pisca branco
-            camera.shakeTimer = 0.2; //shake na tela (camera ta no main.js)
+            camera.shakeTimer = 0.2; //shake na tela
             SoundManager.sfx('damage');
         }
     }

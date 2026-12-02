@@ -41,31 +41,7 @@ function setWorldSize(newWidth, newHeight) {
     WORLD.height = newHeight;
 }
 
-//-------- CAMERA --------------
-const camera = {
-    x: 0,
-    y: 0,
-    width: canvas.width,
-    height: canvas.height,
-    shakeTimer: 0,    //timer do shake
-    shakeStrength: 6, //força do shake em px
-    update(player) {
-        //centraliza a camera no player
-        const playerCentroX = player.x + player.size / 2;
-        const playerCentroY = player.y + player.size / 2;
-        //seguir HORIZONTALMENTE
-        this.x = playerCentroX - this.width / 2;
-        //seguir VERTICALMENTE
-        const targetY = playerCentroY - this.height / 2;
-        const maxY = WORLD.height - this.height;
-
-        this.y = Math.min(Math.max(0, targetY), maxY);
-
-        //clamping geral pra camera não mostrar fora do mapa
-        this.x = Math.min(Math.max(0, this.x), WORLD.width - this.width);
-        this.y = Math.min(Math.max(0, this.y), WORLD.height - this.height);
-    }
-};
+const camera = new Camera(canvas.width, canvas.height);
 
 //Carregamento do Spritesheet do Player
 const playerImage = new Image();
@@ -85,7 +61,7 @@ slashImage.src = 'assets/slash.png';
 player.slashImage = slashImage;
 player.x = (WORLD.width - player.size) / 2;
 player.y = WORLD.height - player.size;
-camera.update(player);
+camera.update(player, WORLD.width, WORLD.height);
 
 const enemies = [];
 
@@ -102,7 +78,7 @@ function loadLevelNumber(levelNum) {
 
         enemies.splice(0, enemies.length, ...levelInfo.enemies);
 
-        camera.update(player);
+        camera.update(player, WORLD.width, WORLD.height);
     });
 }
 
@@ -202,7 +178,7 @@ function gameLoop(timestamp) {
 
         enemies.forEach(enemy => enemy.update(deltaTime, player, isDreamWorld));
 
-        camera.update(player);
+        camera.update(player, WORLD.width, WORLD.height);
 
         if (camera.shakeTimer > 0) {
             camera.shakeTimer -= deltaTime;

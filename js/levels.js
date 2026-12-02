@@ -572,6 +572,46 @@ const LevelManager = {
             
     },
 
+    //LAMPADA ------
+    drawLampLight(ctx) {
+    // Aplicar o clip circular na lanterna
+    // Desenhar APENAS o terreno/tiles do Mundo A (drawMapDimension(ctx, false))
+    // NÃO chama o draw dos inimigos do Mundo A aqui dentro!!!!!
+    
+    },
+
+    // Renderizador auxiliar de grade (cenário puro sem debug/luzes)
+    drawMapDimension(ctx, isDreamWorld) {
+        const mapGrid = isDreamWorld ? this.currentLevelData.dimensaoB : this.currentLevelData.dimensaoA;
+        const currentCache = isDreamWorld ? this.tileCache.blue : this.tileCache.yellow;
+
+        ctx.imageSmoothingEnabled = false;
+
+        for (let y = 0; y < this.currentLevelData.altura; y++) {
+            for (let x = 0; x < this.currentLevelData.largura; x++) {
+                const charAtPos = mapGrid[y][x];
+                const blocoInfo = this.currentLevelData.blocos.find(b => b.char === charAtPos);
+
+                if (blocoInfo) {
+                    const posX = x * this.renderTileSize;
+                    const posY = y * this.renderTileSize;
+                    let glifo = blocoInfo.glifo;
+                    if (blocoInfo.frames) {
+                        glifo = this.getAnimationFrame(blocoInfo, x, y);
+                    }
+                    const cachedSprite = currentCache[glifo];
+
+                    if (cachedSprite) {
+                        ctx.drawImage(cachedSprite, posX, posY, this.renderTileSize, this.renderTileSize);
+                    } else {
+                        ctx.fillStyle = blocoInfo.cor;
+                        ctx.fillRect(posX, posY, this.renderTileSize, this.renderTileSize);
+                    }
+                }
+            }
+        }
+    },
+
     //ANIMAÇÃO DE TILES (ex: folhinhas)
     //cada tile usa a posição (x, y) pra ter um atraso e uma velocidade próprios,
     //assim os tiles iguais não ficam sincronizados
@@ -666,6 +706,8 @@ const LevelManager = {
                 }
             }
         }
+
+        if(isDreamWorld) this.drawLampLights(ctx);
 
         // (debug) desenha os tiles sólidos que colidiram com a AABB após pintar o mapa
         if (this.debug && this.debugTiles.length > 0) {
