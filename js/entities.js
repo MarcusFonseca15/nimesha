@@ -424,11 +424,29 @@ class Enemy {
         this.dimension = dimension;
         this.type = type; //stalker ou charger
 
-        const isDuo = this.dimension === 'both';//monoDim, duoDim, both
-        this.hp = options.hp || 3; //morre com 3 hits de espada
-        this.atk = (this.type === 'stalker') ? 1 : 2;
-        this.speed = (options.speed || ((this.type === 'stalker') ? 150 : 80)) * 1.3;
-
+        //========================================================================
+        const statsByType = {
+            stalker: {
+                hp: 3,
+                atk: 1,
+                speed: 150,
+                patrolSpeedMultiplier: 0.6,
+                rushSpeedMultiplier: 1
+            },
+            charger: {
+                hp: 5,
+                atk: 2,
+                speed: 150,
+                patrolSpeedMultiplier: 1,
+                rushSpeedMultiplier: 4
+            }
+        };
+        const stats = statsByType[this.type] || statsByType.stalker;
+        this.hp = stats.hp;
+        this.atk = stats.atk;
+        this.speed = stats.speed;
+        this.patrolSpeedMultiplier = stats.patrolSpeedMultiplier;
+        this.rushSpeedMultiplier = stats.rushSpeedMultiplier;
 
         //Estados do stalker: patrolling, chasing, returning; charger: patrolling, lock, rush, stunned
         this.state = 'patrolling';
@@ -628,7 +646,7 @@ class Enemy {
                     const deltaX = this.patrolTarget.x - this.x;
                     const deltaY = this.patrolTarget.y - this.y;
                     const distanceToTarget = Math.hypot(deltaX, deltaY);
-                    const patrolStep = this.speed * 0.6 * deltaTime;
+                    const patrolStep = this.speed * this.patrolSpeedMultiplier * deltaTime;
 
                     if (distanceToTarget <= patrolStep) {
                         if (this.moveWithCollision(deltaX, deltaY, isDreamWorld)) {
@@ -666,8 +684,8 @@ class Enemy {
                     }
 
                     //Anda na direçaoa tual (hor ou ver)
-                    const stepX = this.moveDir.x * this.speed * deltaTime;
-                    const stepY = this.moveDir.y * this.speed * deltaTime;
+                    const stepX = this.moveDir.x * this.speed * this.patrolSpeedMultiplier * deltaTime;
+                    const stepY = this.moveDir.y * this.speed * this.patrolSpeedMultiplier * deltaTime;
                     const moved = this.moveWithCollision(stepX, stepY, isDreamWorld);
 
                     //PATRULHA BATEU NA PAREDE
@@ -687,7 +705,7 @@ class Enemy {
                     break;
 
                 case 'rush': {
-                    const rushSpeed = this.speed * 2.5;
+                    const rushSpeed = this.speed * this.rushSpeedMultiplier;
                     const rushStepX = this.rushDir.x * rushSpeed * deltaTime;
                     const rushStepY = this.rushDir.y * rushSpeed * deltaTime;
 
@@ -696,7 +714,7 @@ class Enemy {
                     //BATEU NA PAREDE
                     if (!canRush) {
                         this.state = 'stunned';
-                        this.stunnedTimer = 4.0;
+                        this.stunnedTimer = 2.5;
                     }
 
                     break;

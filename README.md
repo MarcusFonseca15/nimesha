@@ -43,20 +43,25 @@ Cada inimigo tem um ponto inicial e um ponto final de patrulha. Ele se move em l
 
 Quando o personagem entra no raio de detecção, o inimigo o persegue. Se o personagem sair desse raio, o inimigo retorna ao ponto inicial e retoma a patrulha. Inimigos de uma única dimensão ficam congelados e não são desenhados enquanto a outra dimensão está ativa; inimigos Duodimensionais funcionam nas duas.
 
-A velocidade de patrulha é 60% da velocidade configurada; perseguição e retorno usam a velocidade completa.
+Atributos base definidos no construtor:
+- `stalker`: 3 HP, ataque 1 e velocidade 150.
+- `charger`: 3 HP, ataque 2 e velocidade 80.
 
-As rotas são definidas ao criar um `Enemy`, passando os pontos e, opcionalmente, dimensão e configurações:
+A velocidade não depende da velocidade do jogador. O stalker patrulha a 60% da velocidade base e usa a velocidade completa ao perseguir ou retornar; o charger patrulha na velocidade base e investe a 2,5 vezes essa velocidade.
+
+As rotas são definidas ao criar um `Enemy`, passando os pontos, dimensão, tipo e configurações opcionais:
 
 ```js
 new Enemy(
     { x: 600, y: 1200 },
     { x: 900, y: 1200 },
     'yellow',
-    { speed: 120, detectionRadius: 180 }
+    'stalker',
+    { detectionRadius: 180 }
 );
 ```
 
-As configurações opcionais incluem `size` (padrão `35`), `speed` (padrão `120`) e `detectionRadius` (padrão `180`).
+As configurações opcionais incluem `size` (padrão `35`) e `detectionRadius` (padrão `200`).
 
 ## Fases
 - `js/levels.js` carrega `levels/fase1.json` no início do jogo. O mapa é uma grade de caracteres: `legenda` associa cada caractere ao nome do item, e `blocos` define sua categoria, cor e arquivo de imagem (`glifo`), como r, #, d, ., w.
