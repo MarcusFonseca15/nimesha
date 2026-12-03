@@ -11,6 +11,9 @@ const SLASH_FRAME_WIDTH = 32;
 const SLASH_FRAME_HEIGHT = 16;
 const SLASH_FRAME_COUNT = 4;
 
+const chargerWarningImage = new Image();
+chargerWarningImage.src = 'assets/ui/warning.png';
+
 //PARTICULAS ----------------
 //particle.png é uma bolinha branca de 8px no meio de um sprite 32x32
 const particleImage = new Image();
@@ -778,6 +781,25 @@ class Enemy {
             
         ctx.fillRect(this.x, this.y, this.size, this.size);
         ctx.restore();
+
+        //sinal Exclamaçao antes do Rush do Charger
+        if (this.type === 'charger' && this.state === 'lock' &&
+            chargerWarningImage.complete &&
+            chargerWarningImage.naturalWidth > 0)
+            {
+            const indicatorSize = this.size * 0.6;
+
+            ctx.save();
+            ctx.imageSmoothingEnabled = false;
+            ctx.drawImage(
+                chargerWarningImage,
+                centerX - indicatorSize / 2,
+                this.y - indicatorSize - 4,
+                indicatorSize,
+                indicatorSize
+            );
+            ctx.restore();
+        }
     } // End de draw
 
 } // End de Enemy ----------------
