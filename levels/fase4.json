@@ -1,0 +1,390 @@
+{
+ "formato": "blocagem-dimensional",
+ "versao": 1,
+ "nome": "Fase nova",
+ "largura": 45,
+ "altura": 35,
+ "tamanhoTile": 16,
+ "legenda": {
+  ".": "Chão",
+  "#": "Parede sólida",
+  "r": "Parede rachada",
+  " ": "Abismo / vazio",
+  "^": "Espinhos",
+  "L": "Lanterna",
+  "C": "Alavanca",
+  "k": "Cristal / chave",
+  "d": "Portão fechado",
+  "D": "Saída"
+ },
+ "blocos": [
+  {
+   "char": ".",
+   "nome": "Chão",
+   "cor": "#92959a",
+   "categoria": "floor",
+   "glifo": "floor"
+  },
+  {
+   "char": "#",
+   "nome": "Parede sólida",
+   "cor": "#7a4c2c",
+   "categoria": "solid",
+   "glifo": "wall"
+  },
+  {
+   "char": "r",
+   "nome": "Parede rachada",
+   "cor": "#7a4c2c",
+   "categoria": "solid",
+   "glifo": "crack"
+  },
+  {
+   "char": "g",
+   "nome": "Vidro (bloqueia, deixa ver)",
+   "cor": "#bee1f0",
+   "categoria": "solid",
+   "glifo": "glass"
+  },
+  {
+   "char": " ",
+   "nome": "Abismo / vazio",
+   "cor": "#121318",
+   "categoria": "void",
+   "glifo": "void"
+  },
+  {
+   "char": "=",
+   "nome": "Trilho de plataforma",
+   "cor": "#f0c419",
+   "categoria": "void",
+   "glifo": "rail"
+  },
+  {
+   "char": "^",
+   "nome": "Espinhos",
+   "cor": "#d63031",
+   "categoria": "hazard",
+   "glifo": "spikes"
+  },
+  {
+   "char": "L",
+   "nome": "Lanterna",
+   "cor": "#ff9f1a",
+   "categoria": "object",
+   "glifo": "lamp"
+  },
+  {
+   "char": "l",
+   "nome": "Lanterna frágil",
+   "cor": "#ff9f1a",
+   "categoria": "object",
+   "glifo": "lampx"
+  },
+  {
+   "char": "F",
+   "nome": "Fogueira",
+   "cor": "#ff4d1a",
+   "categoria": "hazard",
+   "glifo": "fire"
+  },
+  {
+   "char": "S",
+   "nome": "Espada / item",
+   "cor": "#22d3e6",
+   "categoria": "object",
+   "glifo": "sword"
+  },
+  {
+   "char": "C",
+   "nome": "Alavanca",
+   "cor": "#22d3e6",
+   "categoria": "object",
+   "glifo": "lever"
+  },
+  {
+   "char": "c",
+   "nome": "Placa de pressão",
+   "cor": "#22d3e6",
+   "categoria": "object",
+   "glifo": "plate"
+  },
+  {
+   "char": "k",
+   "nome": "Cristal / chave",
+   "cor": "#22d3e6",
+   "categoria": "object",
+   "glifo": "gem"
+  },
+  {
+   "char": "d",
+   "nome": "Portão fechado",
+   "cor": "#1a7846",
+   "categoria": "solid",
+   "glifo": "gate"
+  },
+  {
+   "char": "D",
+   "nome": "Saída",
+   "cor": "#2ecc71",
+   "categoria": "object",
+   "glifo": "exit"
+  }
+ ],
+ "tiposEntidade": [
+  {
+   "tipo": "player",
+   "nome": "Player",
+   "cor": "#ffffff",
+   "forma": "circle",
+   "largura": 1,
+   "altura": 1,
+   "conversa": false
+  },
+  {
+   "tipo": "npc",
+   "nome": "NPC",
+   "cor": "#3478e6",
+   "forma": "circle",
+   "largura": 1,
+   "altura": 1,
+   "conversa": true
+  },
+  {
+   "tipo": "chaser",
+   "nome": "Inimigo perseguidor",
+   "cor": "#8e44ad",
+   "forma": "circle",
+   "largura": 1,
+   "altura": 1,
+   "conversa": false
+  },
+  {
+   "tipo": "patrol",
+   "nome": "Inimigo patrulheiro",
+   "cor": "#8e44ad",
+   "forma": "circle",
+   "largura": 1,
+   "altura": 1,
+   "conversa": false
+  },
+  {
+   "tipo": "charger",
+   "nome": "Investida (linha reta)",
+   "cor": "#8e44ad",
+   "forma": "triangle",
+   "largura": 1,
+   "altura": 1,
+   "conversa": false
+  },
+  {
+   "tipo": "moth",
+   "nome": "Mariposa (voa)",
+   "cor": "#8e44ad",
+   "forma": "diamond",
+   "largura": 1,
+   "altura": 1,
+   "conversa": false
+  },
+  {
+   "tipo": "goblin",
+   "nome": "Goblin",
+   "cor": "#8e44ad",
+   "forma": "circle",
+   "largura": 1,
+   "altura": 1,
+   "conversa": false
+  },
+  {
+   "tipo": "golem",
+   "nome": "Golem",
+   "cor": "#8e44ad",
+   "forma": "square",
+   "largura": 2,
+   "altura": 2,
+   "conversa": false
+  },
+  {
+   "tipo": "boulder",
+   "nome": "Rocha rolante",
+   "cor": "#696c72",
+   "forma": "ring",
+   "largura": 2,
+   "altura": 2,
+   "conversa": false
+  },
+  {
+   "tipo": "platform",
+   "nome": "Plataforma móvel",
+   "cor": "#f0c419",
+   "forma": "rect",
+   "largura": 2,
+   "altura": 2,
+   "conversa": false
+  },
+  {
+   "tipo": "eco",
+   "nome": "Chefe",
+   "cor": "#8e44ad",
+   "forma": "boss",
+   "largura": 1,
+   "altura": 1,
+   "conversa": false
+  }
+ ],
+ "dimensaoA": [
+  "                  #########                  ",
+  "                  #.......#                  ",
+  "       ##r###r####r.......#                  ",
+  "      #........d..r.....k.#                  ",
+  "     #..##r#######r.......#                  ",
+  "   ##..r          ###.#####                  ",
+  "   #..#             #.#                      ",
+  "   #..#             #.#   ###########        ",
+  "   #..#  ############.##  #.........#        ",
+  "   #..#  #.............#  #.........#        ",
+  "   #..#  #...........L.#  #.........#        ",
+  "   #..#  #.....k.......#  #.........#        ",
+  "   #..#  #.L...........#  #.........#        ",
+  "   #..#  #.............####.........#        ",
+  "   #..#  #................d.........#        ",
+  "   #..#  ##################.........#        ",
+  "   #..#                   ###########        ",
+  "   #..#                                      ",
+  "   #..#                                      ",
+  "   ##.####                                   ",
+  "    #....#                                   ",
+  "    ###..#                                   ",
+  "      #..#          ###########              ",
+  "      #..#          #.........#              ",
+  "      #..#          #.........#              ",
+  "      #..#          #.........#              ",
+  "    ###..###        #.........#              ",
+  "    #......#        ###########              ",
+  "    #......#                                 ",
+  "    #.L....#                                 ",
+  "    #......#                                 ",
+  "    #......#                                 ",
+  "    #......#                                 ",
+  "    ###DD###                                 ",
+  "                                             "
+ ],
+ "dimensaoB": [
+  "                  #########                  ",
+  "                  #.......#                  ",
+  "         r  #r ####^...L..#                  ",
+  "      #   . . .d...^......#                  ",
+  "       .  r #  ####^......#                  ",
+  "       r          ###.#####                  ",
+  "                    #.#                      ",
+  "                    #.#   ###########        ",
+  "         ############.##  #.........#        ",
+  "         #...... ......#  #.....  ..#        ",
+  "         #...........L.#  #.....  ..#        ",
+  "         #.............#  #.........#        ",
+  "         #.L.......... #  #.........#        ",
+  "         #.............####......k..#        ",
+  "         #.  ............... ...... #        ",
+  "         ##################.  ......#        ",
+  "                          #######.###        ",
+  "                                #.#          ",
+  "                                #.#          ",
+  "                            #####.#          ",
+  "                            #.....#          ",
+  "                            #.#####          ",
+  "                    #########.#              ",
+  "                    #.. ......#              ",
+  "                    #.........#              ",
+  "                    #.k....C..#              ",
+  "    ###rr###        #........ #              ",
+  "    #......#        ###########              ",
+  "    #......#                                 ",
+  "    #......#                                 ",
+  "    #......#                                 ",
+  "    #..k...#                                 ",
+  "    #......#                                 ",
+  "    ###DD###                                 ",
+  "                                             "
+ ],
+ "entidades": [
+  {
+   "uid": "icnqk4mg",
+   "tipo": "player",
+   "nome": "Início",
+   "x": 21,
+   "y": 2,
+   "largura": 1,
+   "altura": 1,
+   "rota": [],
+   "soExisteEm": null
+  },
+  {
+   "uid": "qgkbrlcu",
+   "tipo": "patrol",
+   "nome": "",
+   "x": 11,
+   "y": 10,
+   "largura": 1,
+   "altura": 1,
+   "rota": [],
+   "soExisteEm": null
+  },
+  {
+   "uid": "4td40jlc",
+   "tipo": "patrol",
+   "nome": "",
+   "x": 20,
+   "y": 13,
+   "largura": 1,
+   "altura": 1,
+   "rota": [],
+   "soExisteEm": null
+  },
+  {
+   "uid": "3ccaca1r",
+   "tipo": "charger",
+   "nome": "",
+   "x": 27,
+   "y": 8,
+   "largura": 1,
+   "altura": 1,
+   "rota": [],
+   "soExisteEm": null
+  },
+  {
+   "uid": "g39rpe3b",
+   "tipo": "charger",
+   "nome": "",
+   "x": 22,
+   "y": 24,
+   "largura": 1,
+   "altura": 1,
+   "rota": [],
+   "soExisteEm": null
+  },
+  {
+   "uid": "4p9mjekf",
+   "tipo": "chaser",
+   "nome": "",
+   "x": 31,
+   "y": 13,
+   "largura": 1,
+   "altura": 1,
+   "rota": [],
+   "soExisteEm": null
+  },
+  {
+   "uid": "tt4g3w5a",
+   "tipo": "chaser",
+   "nome": "",
+   "x": 9,
+   "y": 30,
+   "largura": 1,
+   "altura": 1,
+   "rota": [],
+   "soExisteEm": null
+  }
+ ],
+ "conexoes": [],
+ "notas": []
+}

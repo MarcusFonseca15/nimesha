@@ -75,7 +75,7 @@ As configurações opcionais incluem `size` (padrão `35`) e `detectionRadius` (
 ## Colisões
 - A colisão usa caixas AABB (Axis-Aligned Bounding Box) para a detecção prévia por previsão: para cada movimento, o código gera uma caixa delimitadora da posição futura esperada.
 - Em vez de testar o mundo inteiro, o checkMapCollision() converte a caixa informada nos indices da matriz de tiles mais proximos (max 2x2 blocos).
-- Blocos de categorias `solid` e `void` bloqueiam o movimento.
+- Blocos `solid` e `void` bloqueiam o movimento; qualquer entidade sobreposta a um bloco `void` morre por sufocamento.
 
 ## Pausa
 Ao pressionar `P`, o movimento e a atualização dos inimigos são suspensos. O Canvas exibe uma sobreposição de pausa e a instrução para retomar. Pressionar `P` novamente continua o jogo.

@@ -598,10 +598,10 @@ const LevelManager = {
         const endTileX = Math.floor((bounds.x + bounds.width - 1) / this.renderTileSize);
         const startTileY = Math.floor(bounds.y / this.renderTileSize);
         const endTileY = Math.floor((bounds.y + bounds.height - 1) / this.renderTileSize);
-        let isInsideSolid = false;
+        let isInsideLethalTile = false;
         const isPlayer = entity instanceof Player;
 
-        for (let tileY = startTileY; tileY <= endTileY && !isInsideSolid; tileY++) {
+        for (let tileY = startTileY; tileY <= endTileY && !isInsideLethalTile; tileY++) {
             for (let tileX = startTileX; tileX <= endTileX; tileX++) {
                 if (tileX < 0 || tileX >= this.currentLevelData.largura ||
                     tileY < 0 || tileY >= this.currentLevelData.altura) {
@@ -610,8 +610,7 @@ const LevelManager = {
 
                 const charAtPos = mapGrid[tileY][tileX];
                 const blocoInfo = this.currentLevelData.blocos.find(b => b.char === charAtPos);
-                //player morre no vazio tambem (trocou de dimensao em cima de buraco)
-                if (blocoInfo && (blocoInfo.categoria === 'solid' || (isPlayer && blocoInfo.categoria === 'void'))) {
+                if (blocoInfo && (blocoInfo.categoria === 'solid' || blocoInfo.categoria === 'void')) {
                     const tileBounds = {
                         x: tileX * this.renderTileSize,
                         y: tileY * this.renderTileSize,
@@ -619,14 +618,14 @@ const LevelManager = {
                         height: this.renderTileSize
                     };
                     if (this.isAABBCollision(bounds, tileBounds)) {
-                        isInsideSolid = true;
+                        isInsideLethalTile = true;
                         break;
                     }
                 }
             }
         }
 
-        if (!isInsideSolid) return;
+        if (!isInsideLethalTile) return;
 
         //morre na hora, player perde as 3 vidas e o inimigo explode
         if (isPlayer) {
