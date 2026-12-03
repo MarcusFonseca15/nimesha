@@ -425,6 +425,7 @@ class Enemy {
         this.type = type; //stalker ou charger
 
         //========================================================================
+        //========================================================================
         const statsByType = {
             stalker: {
                 hp: 3,
@@ -434,7 +435,7 @@ class Enemy {
                 rushSpeedMultiplier: 1
             },
             charger: {
-                hp: 5,
+                hp: 8,
                 atk: 2,
                 speed: 150,
                 patrolSpeedMultiplier: 1,
