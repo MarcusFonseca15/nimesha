@@ -422,22 +422,32 @@ class Enemy {
         
         //define se ele é monoDim.(amarelo/azul) ou duoDim.
         this.dimension = dimension;
-        this.type = type; //stalker ou crusher
+        this.type = type; //stalker ou charger
 
         const isDuo = this.dimension === 'both';//monoDim, duoDim, both
         this.hp = options.hp || 3; //morre com 3 hits de espada
         this.atk = (this.type === 'stalker') ? 1 : 2;
         this.speed = (options.speed || ((this.type === 'stalker') ? 150 : 80)) * 1.3;
 
-        //Estados patrolling, chasing ou returning
+
+        //Estados do stalker: patrolling, chasing, returning; charger: patrolling, lock, rush, stunned
         this.state = 'patrolling';
         this.detectionRadius = options.detectionRadius || 200;
+
+        //MOVIMENTO CHARGER
+        //orientação do charger, se rota JSON Y variar, é vertical
+        const isVertical = Math.abs(this.patrolEnd.y - this.patrolStart.y) > Math.abs(this.patrolEnd.x - this.patrolStart.x);
+        this.moveDir = isVertical ? { x: 0, y: 1 } : { x: 1, y: 0 };
+        this.rushDir = { x: 0, y: 0 };
+
+        this.lockTimer = 0;
+        this.stunnedTimer = 0;
+
         this.isAlive = true;
         this.flashTimer = 0;
         this.playerContactTimer = 0;
         this.isTouchingPlayer = false;
 
-        //KNOCKBACK
         this.knockbackX = 0;
         this.knockbackY = 0;
 
@@ -562,72 +572,142 @@ class Enemy {
 
         const distToPlayer = Math.hypot(playerCenterX - enemyCenterX, playerCenterY - enemyCenterY);
 
-        //ESTADOS
-        if (distToPlayer <= this.detectionRadius) {
-            // Player entrou no raio -> Perseguir
-            this.state = 'chasing';
-        } else if (this.state === 'chasing') {
-            // Perdeu o track -> Retornar
-            this.state = 'returning';
-        }
-
         //MOVIMENTO
-        if (this.state === 'chasing') {
-            // Perseguir
-            if (distToPlayer > 0) {
-                const dirX = (playerCenterX - enemyCenterX) / distToPlayer;
-                const dirY = (playerCenterY - enemyCenterY) / distToPlayer;
-                this.moveWithCollision(
-                    dirX * this.speed * deltaTime,
-                    dirY * this.speed * deltaTime,
-                    isDreamWorld
-                );
+        if (this.type === 'stalker') {
+            //ESTADOS
+            if (distToPlayer <= this.detectionRadius) {
+                // Player entrou no raio -> Perseguir
+                this.state = 'chasing';
+            } else if (this.state === 'chasing') {
+                // Perdeu o track -> Retornar
+                this.state = 'returning';
             }
 
-        } else if (this.state === 'returning') {
-            // Retornar
-            const distToSpawn = Math.hypot(this.patrolStart.x - this.x, this.patrolStart.y - this.y);
-            const returnStep = this.speed * deltaTime;
-
-            if (distToSpawn <= Math.max(5, returnStep)) {
-                // Chegou ao Spawn -> Patrulhar
-                if (this.moveWithCollision(
-                    this.patrolStart.x - this.x,
-                    this.patrolStart.y - this.y,
-                    isDreamWorld
-                )) {
-                    this.x = this.patrolStart.x;
-                    this.y = this.patrolStart.y;
-                    this.patrolTarget = this.patrolEnd;
-                    this.state = 'patrolling';
+            switch (this.state) {
+                case 'chasing': {
+                    // Perseguir
+                    if (distToPlayer > 0) {
+                        const dirX = (playerCenterX - enemyCenterX) / distToPlayer;
+                        const dirY = (playerCenterY - enemyCenterY) / distToPlayer;
+                        this.moveWithCollision(
+                            dirX * this.speed * deltaTime,
+                            dirY * this.speed * deltaTime,
+                            isDreamWorld
+                        );
+                    }
+                    break;
                 }
-            } else {
-                const dirX = (this.patrolStart.x - this.x) / distToSpawn;
-                const dirY = (this.patrolStart.y - this.y) / distToSpawn;
 
-                this.moveWithCollision(dirX * returnStep, dirY * returnStep, isDreamWorld);
+                case 'returning': {
+                    // Retornar
+                    const distToSpawn = Math.hypot(this.patrolStart.x - this.x, this.patrolStart.y - this.y);
+                    const returnStep = this.speed * deltaTime;
+
+                    if (distToSpawn <= Math.max(5, returnStep)) {
+                        // Chegou ao Spawn -> Patrulhar
+                        if (this.moveWithCollision(
+                            this.patrolStart.x - this.x,
+                            this.patrolStart.y - this.y,
+                            isDreamWorld
+                        )) {
+                            this.x = this.patrolStart.x;
+                            this.y = this.patrolStart.y;
+                            this.patrolTarget = this.patrolEnd;
+                            this.state = 'patrolling';
+                        }
+                    } else {
+                        const dirX = (this.patrolStart.x - this.x) / distToSpawn;
+                        const dirY = (this.patrolStart.y - this.y) / distToSpawn;
+
+                        this.moveWithCollision(dirX * returnStep, dirY * returnStep, isDreamWorld);
+                    }
+                    break;
+                }
+
+                case 'patrolling': {
+                    const deltaX = this.patrolTarget.x - this.x;
+                    const deltaY = this.patrolTarget.y - this.y;
+                    const distanceToTarget = Math.hypot(deltaX, deltaY);
+                    const patrolStep = this.speed * 0.6 * deltaTime;
+
+                    if (distanceToTarget <= patrolStep) {
+                        if (this.moveWithCollision(deltaX, deltaY, isDreamWorld)) {
+                            this.x = this.patrolTarget.x;
+                            this.y = this.patrolTarget.y;
+                            this.patrolTarget = this.patrolTarget === this.patrolEnd
+                                ? this.patrolStart
+                                : this.patrolEnd;
+                        }
+                    } else {
+                        this.moveWithCollision(
+                            deltaX / distanceToTarget * patrolStep,
+                            deltaY / distanceToTarget * patrolStep,
+                            isDreamWorld
+                        );
+                    }
+                    break;
+                }
             }
 
-        } else if (this.state === 'patrolling') {
-            const deltaX = this.patrolTarget.x - this.x;
-            const deltaY = this.patrolTarget.y - this.y;
-            const distanceToTarget = Math.hypot(deltaX, deltaY);
-            const patrolStep = this.speed * 0.6 * deltaTime;
+        } else if (this.type === 'charger') {
+            switch (this.state) {
+                case 'patrolling': {
+                    if (distToPlayer <= this.detectionRadius) {
+                        this.state = 'lock';
+                        this.lockTimer = 1.0;
+                        //Direção fixa da investida
+                        if (distToPlayer > 0) {
+                            this.rushDir = {
+                                x: (playerCenterX - enemyCenterX) / distToPlayer,
+                                y: (playerCenterY - enemyCenterY) / distToPlayer
+                            };
+                        };
+                        break;
+                    }
 
-            if (distanceToTarget <= patrolStep) {
-                if (this.moveWithCollision(deltaX, deltaY, isDreamWorld)) {
-                    this.x = this.patrolTarget.x;
-                    this.y = this.patrolTarget.y;
-                    this.patrolTarget = this.patrolTarget === this.patrolEnd
-                        ? this.patrolStart
-                        : this.patrolEnd;
+                    //Anda na direçaoa tual (hor ou ver)
+                    const stepX = this.moveDir.x * this.speed * deltaTime;
+                    const stepY = this.moveDir.y * this.speed * deltaTime;
+                    const moved = this.moveWithCollision(stepX, stepY, isDreamWorld);
+
+                    //PATRULHA BATEU NA PAREDE
+                    if (!moved) {
+                        this.moveDir.x *= -1;
+                        this.moveDir.y *= -1;
+                    }
+                    break;
                 }
-            } else {
-                this.moveWithCollision(
-                    deltaX / distanceToTarget * patrolStep,
-                    deltaY / distanceToTarget * patrolStep,
-                    isDreamWorld
-                );
+
+                case 'lock':
+                    this.lockTimer -= deltaTime;
+                    if (this.lockTimer <= 0) {
+                        this.state = 'rush';
+                        SoundManager.sfx('charger_rush');
+                    }
+                    break;
+
+                case 'rush': {
+                    const rushSpeed = this.speed * 2.5;
+                    const rushStepX = this.rushDir.x * rushSpeed * deltaTime;
+                    const rushStepY = this.rushDir.y * rushSpeed * deltaTime;
+
+                    const canRush = this.moveWithCollision(rushStepX, rushStepY, isDreamWorld);
+
+                    //BATEU NA PAREDE
+                    if (!canRush) {
+                        this.state = 'stunned';
+                        this.stunnedTimer = 4.0;
+                    }
+
+                    break;
+                }
+
+                case 'stunned':
+                    this.stunnedTimer -= deltaTime;
+                    if (this.stunnedTimer <= 0) {
+                        this.state = 'patrolling';
+                    }
+                    break;
             }
         }
 

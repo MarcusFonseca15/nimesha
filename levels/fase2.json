@@ -293,7 +293,7 @@
   {
    "uid": "rzbioz0k",
    "tipo": "charger",
-   "nome": "Crusher",
+   "nome": "Charger",
    "x": 25,
    "y": 15,
    "largura": 1,
@@ -369,7 +369,7 @@
    "n": 3,
    "x": 37,
    "y": 15,
-   "texto": "Do outro lado da ponte há um Crusher, um tipo de mob que faz uma investida (somente em linha reta) e continua até bater em uma parede e ficar tonto. Atraia ele para x > 34 até ele bater na parede e depois atraia pro outro lado para ele quebrar o portão com a investida."
+   "texto": "Do outro lado da ponte há um Charger, um tipo de mob que faz uma investida (somente em linha reta) e continua até bater em uma parede e ficar tonto. Atraia ele para x > 34 até ele bater na parede e depois atraia pro outro lado para ele quebrar o portão com a investida."
   },
   {
    "uid": "83sfbsk8",

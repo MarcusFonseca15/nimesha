@@ -33,8 +33,8 @@ const SoundManager = {
                 hit3: 'assets/sounds/sword_hit3.wav'
             },
             //parede quebrar
-            //woosh avanço do Crusher
-            'crusher_hush': 'assets/sounds/crusher_hush.wav',
+            //woosh avanço do Charger
+            'charger_rush': 'assets/sounds/charger_rush.wav',
             //pisar na placa
         };
 

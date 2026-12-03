@@ -345,7 +345,7 @@ const LevelManager = {
             if (entidad.soExisteEm === 'B') dimension = 'blue';
 
             let enemyType = 'stalker';
-            if (entidad.tipo === 'charger') enemyType = 'crusher';
+            if (entidad.tipo === 'charger') enemyType = 'charger';
 
             //posiciona no mapa
             const enemy = new Enemy(
