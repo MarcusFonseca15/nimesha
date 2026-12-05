@@ -399,16 +399,18 @@ const LevelManager = {
     },
 
     //OBJETOS GATILHO DE COLISÃO AUTOMÁTICA
-    checkAutoTriggers(playerBounds, isDreamWorld){
+    checkAutoTriggers(entityBounds, isDreamWorld, entity = player){
         if(!this.currentLevelData) return;
 
         const mapGrid = isDreamWorld ? this.currentLevelData.dimensaoB:this.currentLevelData.dimensaoA;
+        const isPlayer = entity === player;
+        let isInsideSpikes = false;
         let isInsideOpenFinalGate = false;
 
-        const startTileX = Math.floor(playerBounds.x / this.renderTileSize);
-        const endTileX = Math.floor((playerBounds.x + playerBounds.width - 1) / this.renderTileSize);
-        const startTileY = Math.floor(playerBounds.y / this.renderTileSize);
-        const endTileY = Math.floor((playerBounds.y + playerBounds.height - 1) / this.renderTileSize);
+        const startTileX = Math.floor(entityBounds.x / this.renderTileSize);
+        const endTileX = Math.floor((entityBounds.x + entityBounds.width - 1) / this.renderTileSize);
+        const startTileY = Math.floor(entityBounds.y / this.renderTileSize);
+        const endTileY = Math.floor((entityBounds.y + entityBounds.height - 1) / this.renderTileSize);
 
         for (let tileY = startTileY; tileY <= endTileY; tileY++) {
             for (let tileX = startTileX; tileX <= endTileX; tileX++) {
@@ -426,8 +428,13 @@ const LevelManager = {
                         height: this.renderTileSize
                     };
 
-                    //passar pelo portao final passa fase
-                    if (this.isAABBCollision(playerBounds, tileBounds)) {
+                    if (this.isAABBCollision(entityBounds, tileBounds)) {
+                        if (!isPlayer) {
+                            if (blocoInfo.glifo === 'spikes') isInsideSpikes = true;
+                            continue;
+                        }
+
+                        //passar pelo portao final passa fase
                         if (blocoInfo.glifo === 'open_final_gate') {
                             isInsideOpenFinalGate = true;
                         }
@@ -437,7 +444,8 @@ const LevelManager = {
             }
         }
 
-        if (!isInsideOpenFinalGate) this.levelTransitionPending = false;
+        if (isPlayer && !isInsideOpenFinalGate) this.levelTransitionPending = false;
+        return isInsideSpikes;
     },
 
     //OBJETOS DE INTERAÇÃO MANUAL (BOTAO DE AÇÃO)

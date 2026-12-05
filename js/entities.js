@@ -469,6 +469,7 @@ class Enemy {
         this.flashTimer = 0;
         this.playerContactTimer = 0;
         this.isTouchingPlayer = false;
+        this.spikeDamageTimer = 0;
 
         this.knockbackX = 0;
         this.knockbackY = 0;
@@ -527,6 +528,27 @@ class Enemy {
             player.takeDamage(this.atk);
         }
 
+    }
+
+    updateSpikeDamage(deltaTime, isDreamWorld) {
+        if (this.isDying) return;
+
+        const enemyBounds = {
+            x: this.x,
+            y: this.y,
+            width: this.size,
+            height: this.size
+        };
+        if (!LevelManager.checkAutoTriggers(enemyBounds, isDreamWorld, this)) {
+            this.spikeDamageTimer = 0;
+            return;
+        }
+
+        this.spikeDamageTimer -= deltaTime;
+        if (this.spikeDamageTimer <= 0) {
+            this.takeDamage(1);
+            this.spikeDamageTimer = 1;
+        }
     }
 
     moveWithCollision(deltaX, deltaY, isDreamWorld, onCollision) {
@@ -608,6 +630,8 @@ class Enemy {
 
         // Se for MonoDim. e o jogador estiver na outra dimensão, CONGELA (Save-State)
         if (!isActiveInDimension) return;
+
+        this.updateSpikeDamage(deltaTime, isDreamWorld);
 
         //no knockback ele so é empurrado, nao anda nem ataca
         if (Math.hypot(this.knockbackX, this.knockbackY) > 50) {
