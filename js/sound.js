@@ -36,6 +36,7 @@ const SoundManager = {
             //woosh avanço do Charger
             'charger_rush': 'assets/sounds/charger_rush.wav',
             //pisar na placa
+            'lever': 'assets/sounds/lever.wav',
         };
 
         for (const [key, path] of Object.entries(sfxFiles)) {

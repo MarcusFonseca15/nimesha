@@ -750,6 +750,7 @@ const LevelManager = {
 
             case 'lever':
                 this.activateInteractiveTarget('lever', tileX, tileY, isDreamWorld);
+                SoundManager.sfx('lever');
                 break;
 
             case 'sword':
