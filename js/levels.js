@@ -491,6 +491,53 @@ const LevelManager = {
         return false;
     },
 
+    getNearbyGateHint(playerBounds, isDreamWorld) {
+        if (!this.currentLevelData) return null;
+
+        const mapGrid = isDreamWorld ? this.currentLevelData.dimensaoB : this.currentLevelData.dimensaoA;
+        const range = 24;
+        const interactBounds = {
+            x: playerBounds.x - range,
+            y: playerBounds.y - range,
+            width: playerBounds.width + range * 2,
+            height: playerBounds.height + range * 2
+        };
+        const startTileX = Math.floor(interactBounds.x / this.renderTileSize);
+        const endTileX = Math.floor((interactBounds.x + interactBounds.width - 1) / this.renderTileSize);
+        const startTileY = Math.floor(interactBounds.y / this.renderTileSize);
+        const endTileY = Math.floor((interactBounds.y + interactBounds.height - 1) / this.renderTileSize);
+        let isNearGate = false;
+
+        for (let tileY = startTileY; tileY <= endTileY; tileY++) {
+            for (let tileX = startTileX; tileX <= endTileX; tileX++) {
+                if (tileX < 0 || tileX >= this.currentLevelData.largura ||
+                    tileY < 0 || tileY >= this.currentLevelData.altura) {
+                    continue;
+                }
+
+                const block = this.currentLevelData.blocos.find(
+                    item => item.char === mapGrid[tileY][tileX]
+                );
+                if (!block || (block.glifo !== 'gate' && block.glifo !== 'final_gate')) continue;
+
+                const tileBounds = {
+                    x: tileX * this.renderTileSize,
+                    y: tileY * this.renderTileSize,
+                    width: this.renderTileSize,
+                    height: this.renderTileSize
+                };
+                if (!this.isAABBCollision(interactBounds, tileBounds)) continue;
+
+                if (block.glifo === 'final_gate') {
+                    return ['Colete todas as gemas', 'para abrir o portão'];
+                }
+                isNearGate = true;
+            }
+        }
+
+        return isNearGate ? ['Encontre a alavanca', 'para abrir o portão'] : null;
+    },
+
     //TROCAR OBJETO
     setTileAt(tileX, tileY, newChar, isDreamWorld) {
         if (!this.currentLevelData) return;

@@ -139,6 +139,25 @@ const UI = {
         ctx.fillText(text, x, y);
     },
 
+    drawProximityMessage(ctx, t1, t2, x, y) {
+        ctx.save();
+        ctx.font = '12px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        const paddingX = 8;
+        const lineHeight = 16;
+        const width = Math.max(ctx.measureText(t1).width, ctx.measureText(t2).width) + paddingX * 2;
+        const height = lineHeight * 2 + 8;
+
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
+        ctx.fillRect(x - width / 2, y - height / 2, width, height);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText(t1, x, y - lineHeight / 2);
+        ctx.fillText(t2, x, y + lineHeight / 2);
+        ctx.restore();
+    },
+
     //TELA DE MORTE, o texto vai aparecendo junto com o preto
     drawDeathScreen(ctx, canvasWidth, canvasHeight, alpha) {
         ctx.save();

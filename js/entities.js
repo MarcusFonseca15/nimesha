@@ -101,7 +101,7 @@ class Player {
         this.animationTimer = 0;
 
         this.hp = 3;
-        this.maxHp = 3;
+        this.maxHp = 30;
         this.crystalCount = 0;
         this.hitCooldownTimer = 0; //1min
         this.flashTimer = 0; //flash branco qnd toma dano

@@ -155,10 +155,21 @@ function draw() {
         UI.drawCrystalCounter(ctx, player.crystalCount, canvas.width);
     }
 
-    //tecla E qnd ta perto de algo interativo
+    //DICAS DE INTERAÇÃO
     if (gameState === GAME_STATE.PLAYING && !player.isDead) {
         const playerBounds = player.getBoundingBox(player.x, player.y);
-        if (LevelManager.checkManualInteraction(playerBounds, isDreamWorld, true)) {
+        //dica do portão abrir qnd ta perto
+        const gateHint = LevelManager.getNearbyGateHint(playerBounds, isDreamWorld);
+        if (gateHint) {
+            UI.drawProximityMessage(
+                ctx,
+                gateHint[0],
+                gateHint[1],
+                player.x - camera.x + player.size / 2,
+                player.y - camera.y - 14
+            );
+        //tecla E qnd ta perto de algo interativo
+        } else if (LevelManager.checkManualInteraction(playerBounds, isDreamWorld, true)) {
             UI.drawInteractHint(ctx, player.x - camera.x + player.size / 2, player.y - camera.y - 14);
         }
     }
