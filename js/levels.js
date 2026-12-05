@@ -184,6 +184,7 @@ const LevelManager = {
     activatedLeverTargets: new Set(),
     activatedLevers: new Set(),
     activePressurePlateTargets: new Set(),
+    activePressurePlates: new Set(),
     levelTransitionPending: false,
 
     // CACHE DE SPRITES JÁ PROCESSADOS
@@ -319,6 +320,7 @@ const LevelManager = {
         this.activatedLeverTargets.clear();
         this.activatedLevers.clear();
         this.activePressurePlateTargets.clear();
+        this.activePressurePlates.clear();
         if (player.crystalCount >= TOTAL_GEMS) this.openFinalGate();
 
         //Calcula tamanho do mapa 
@@ -603,8 +605,9 @@ const LevelManager = {
 
         const dimension = isDreamWorld ? 'B' : 'A';
         const pressedTargets = new Set();
+        const pressedPlates = new Set();
         for (const source of interactiveObjects) {
-            if (source.tipo !== 'plate' || typeof source.alvo !== 'string' ||
+            if (source.tipo !== 'plate' ||
                 !Array.isArray(source.dimensoes) || !source.dimensoes.includes(dimension)) {
                 continue;
             }
@@ -616,9 +619,24 @@ const LevelManager = {
                 height: this.renderTileSize
             };
             if (entityBounds.some(bounds => this.isAABBCollision(bounds, plateBounds))) {
-                pressedTargets.add(source.alvo);
+                pressedPlates.add(source.uid);
+                if (typeof source.alvo === 'string') {
+                    pressedTargets.add(source.alvo);
+                }
             }
         }
+
+        for (const plateUid of pressedPlates) {
+            if (!this.activePressurePlates.has(plateUid)) {
+                SoundManager.sfx('plate_press');
+            }
+        }
+        for (const plateUid of this.activePressurePlates) {
+            if (!pressedPlates.has(plateUid)) {
+                SoundManager.sfx('plate_release');
+            }
+        }
+        this.activePressurePlates = pressedPlates;
 
         const targetsToUpdate = new Set([
             ...this.activePressurePlateTargets,

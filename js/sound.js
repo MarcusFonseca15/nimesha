@@ -32,12 +32,11 @@ const SoundManager = {
                 hit2: 'assets/sounds/sword_hit2.wav',
                 hit3: 'assets/sounds/sword_hit3.wav'
             },
-            //parede quebrar
-            //woosh avanço do Charger
             'charger_rush': 'assets/sounds/charger_rush.wav',
-            //pisar na placa
             'lever': 'assets/sounds/lever.wav',
             'wall_break': 'assets/sounds/wall_break.wav',
+            'plate_press': 'assets/sounds/plate_press.wav',
+            'plate_release': 'assets/sounds/plate_release.wav',
         };
 
         for (const [key, path] of Object.entries(sfxFiles)) {
