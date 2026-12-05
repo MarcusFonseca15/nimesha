@@ -16,7 +16,7 @@
   "C": "Alavanca",
   "k": "Cristal / chave",
   "d": "Portão fechado",
-  "D": "Saída"
+  "D": "final_gate"
  },
  "blocos": [
   {
@@ -126,10 +126,10 @@
   },
   {
    "char": "D",
-   "nome": "Saída",
+   "nome": "final_gate",
    "cor": "#2ecc71",
    "categoria": "object",
-   "glifo": "exit"
+   "glifo": "final_gate"
   }
  ],
  "tiposEntidade": [

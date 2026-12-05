@@ -17,7 +17,7 @@
   "k": "gem",
   "d": "gate",
   "o": "open_gate",
-  "D": "exit"
+  "D": "final_gate"
  },
  "blocos": [
   {
@@ -99,10 +99,10 @@
   },
   {
    "char": "D",
-   "nome": "exit",
+   "nome": "final_gate",
    "cor": "#2ecc71",
    "categoria": "object",
-   "glifo": "exit"
+   "glifo": "final_gate"
   }
  ],
  "tiposEntidade": [

@@ -172,7 +172,7 @@ const PALETTES = {
         '#a8a8a8': '#4b73b2'
     }
 };
-const AUTOMATIC_SYMBOLS = ['spikes', 'gem', 'plate', 'exit'];
+const AUTOMATIC_SYMBOLS = ['spikes', 'gem', 'plate', 'final_gate'];
 const INTERACT_SYMBOLS = ['lever', 'sword'];
 
 const LevelManager = {
@@ -606,7 +606,7 @@ const LevelManager = {
                 //abrir portao temporariamente
                 break;
 
-            case 'exit':
+            case 'final_gate':
                 //avançar fase
                 break;
 

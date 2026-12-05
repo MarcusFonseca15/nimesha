@@ -22,7 +22,7 @@
   "L": "lamp",
   "l": "dirt_right",
   "S": "sword",
-  "D": "exit",
+  "D": "final_gate",
   "a": "dirt_top_left",
   "b": "dirt_pebbles",
   "e": "dirt",
@@ -163,10 +163,10 @@
   },
   {
    "char": "D",
-   "nome": "exit",
+   "nome": "final_gate",
    "cor": "#2ecc71",
    "categoria": "object",
-   "glifo": "exit"
+   "glifo": "final_gate"
   },
   {
    "char": "x",
