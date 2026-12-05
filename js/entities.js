@@ -529,7 +529,7 @@ class Enemy {
 
     }
 
-    moveWithCollision(deltaX, deltaY, isDreamWorld) {
+    moveWithCollision(deltaX, deltaY, isDreamWorld, onCollision) {
         const boundsX = {
             x: this.x + deltaX,
             y: this.y,
@@ -539,6 +539,8 @@ class Enemy {
         const canMoveX = !LevelManager.checkMapCollision(boundsX, isDreamWorld);
         if (canMoveX) {
             this.x = boundsX.x;
+        } else if (onCollision) {
+            onCollision(boundsX);
         }
 
         const boundsY = {
@@ -550,9 +552,47 @@ class Enemy {
         const canMoveY = !LevelManager.checkMapCollision(boundsY, isDreamWorld);
         if (canMoveY) {
             this.y = boundsY.y;
+        } else if (onCollision) {
+            onCollision(boundsY);
         }
 
         return canMoveX && canMoveY;
+    }
+
+    breakCrackAtCollision(bounds, isDreamWorld) {
+        const levelData = LevelManager.currentLevelData;
+        const mapGrid = isDreamWorld ? levelData.dimensaoB : levelData.dimensaoA;
+        const floorInfo = levelData.blocos.find(block => block.categoria === 'floor');
+
+        const startTileX = Math.floor(bounds.x / LevelManager.renderTileSize);
+        const endTileX = Math.floor((bounds.x + bounds.width - 1) / LevelManager.renderTileSize);
+        const startTileY = Math.floor(bounds.y / LevelManager.renderTileSize);
+        const endTileY = Math.floor((bounds.y + bounds.height - 1) / LevelManager.renderTileSize);
+
+        for (let tileY = startTileY; tileY <= endTileY; tileY++) {
+            for (let tileX = startTileX; tileX <= endTileX; tileX++) {
+                if (tileX < 0 || tileX >= levelData.largura || tileY < 0 || tileY >= levelData.altura) {
+                    continue;
+                }
+
+                const block = levelData.blocos.find(item => item.char === mapGrid[tileY][tileX]);
+                if (!block || block.glifo !== 'crack') {
+                    continue;
+                }
+
+                const tileBounds = {
+                    x: tileX * LevelManager.renderTileSize,
+                    y: tileY * LevelManager.renderTileSize,
+                    width: LevelManager.renderTileSize,
+                    height: LevelManager.renderTileSize
+                };
+
+                if (LevelManager.isAABBCollision(bounds, tileBounds)) {
+                    LevelManager.setTileAt(tileX, tileY, floorInfo.char, isDreamWorld);
+                    SoundManager.sfx('wall_break')
+                }
+            }
+        }
     }
 
     update(deltaTime, player, isDreamWorld, ctx) {
@@ -713,7 +753,12 @@ class Enemy {
                     const rushStepX = this.rushDir.x * rushSpeed * deltaTime;
                     const rushStepY = this.rushDir.y * rushSpeed * deltaTime;
 
-                    const canRush = this.moveWithCollision(rushStepX, rushStepY, isDreamWorld);
+                    const canRush = this.moveWithCollision(
+                        rushStepX,
+                        rushStepY,
+                        isDreamWorld,
+                        bounds => this.breakCrackAtCollision(bounds, isDreamWorld)
+                    );
 
                     //BATEU NA PAREDE
                     if (!canRush) {
