@@ -65,6 +65,7 @@ As configurações opcionais incluem `size` (padrão `35`) e `detectionRadius` (
 
 ## Fases
 - `js/levels.js` carrega `levels/fase1.json` no início do jogo. O mapa é uma grade de caracteres: `legenda` associa cada caractere ao nome do item, e `blocos` define sua categoria, cor e arquivo de imagem (`glifo`), como r, #, d, ., w.
+- `objetosInterativos` registra instâncias de alavancas, placas e objetos-alvo com `uid`; alavancas e placas apontam para um alvo específico por meio de `alvo`. O alvo define `glifoAtivado` e os tiles/dimensões que mudam; a alavanca transforma esses tiles, por exemplo, de `gate` em `open_gate`.
 
 ## Processamento de Tiles (Palette Swapping)
 - Os tiles são carregados uma vez por glifo e guardados em cache nas versões amarela e azul.

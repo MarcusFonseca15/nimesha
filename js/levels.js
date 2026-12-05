@@ -478,6 +478,66 @@ const LevelManager = {
         this.currentLevelData[gridKey][tileY] = row.substring(0, tileX) + newChar + row.substring(tileX + 1);
     },
 
+    //========== ATIVAR OBJETOS INTERATIVOS
+    activateInteractiveTarget(sourceType, tileX, tileY, isDreamWorld) {
+        const levelData = this.currentLevelData;
+        const interactiveObjects = levelData && levelData.objetosInterativos;
+        const dimension = isDreamWorld ? 'B' : 'A';
+
+        if (!Array.isArray(interactiveObjects)) {
+            console.error('Não encontrou objeto interativo nessa fase');
+            return false;
+        }
+
+        const source = interactiveObjects.find(object =>
+            object.tipo === sourceType &&
+            object.x === tileX &&
+            object.y === tileY &&
+            Array.isArray(object.dimensoes) &&
+            object.dimensoes.includes(dimension)
+        );
+        if (!source || typeof source.alvo !== 'string') {
+            console.error(`Interactive object ${sourceType} at ${dimension} (${tileX}, ${tileY}) nao tem UID.`);
+            return false;
+        }
+
+        const target = interactiveObjects.find(object => object.uid === source.alvo);
+        if (!target || typeof target.glifoAtivado !== 'string' ||
+            !Array.isArray(target.dimensoes) || !Array.isArray(target.tiles) ||
+            target.dimensoes.length === 0 || target.tiles.length === 0) {
+            console.error(`Alvo interativo "${source.alvo}" está sem dado de ativaçao`);
+            return false;
+        }
+
+        const activatedBlock = levelData.blocos.find(block => block.glifo === target.glifoAtivado);
+        if (!activatedBlock || typeof activatedBlock.char !== 'string') {
+            return false;
+        }
+
+        const hasValidTarget = target.dimensoes.every(targetDimension =>
+            (targetDimension === 'A' || targetDimension === 'B') &&
+            target.tiles.every(tile => {
+                const grid = targetDimension === 'B' ? levelData.dimensaoB : levelData.dimensaoA;
+                return tile && Number.isInteger(tile.x) && Number.isInteger(tile.y) &&
+                    tile.x >= 0 && tile.x < levelData.largura &&
+                    tile.y >= 0 && tile.y < levelData.altura &&
+                    Array.isArray(grid) && typeof grid[tile.y] === 'string' &&
+                    tile.x < grid[tile.y].length;
+            })
+        );
+        if (!hasValidTarget) {
+            console.error(`Sem alvo interativo "${source.alvo}" nessa coordenada ou dimensão.`);
+            return false;
+        }
+
+        for (const targetDimension of target.dimensoes) {
+            for (const tile of target.tiles) {
+                this.setTileAt(tile.x, tile.y, activatedBlock.char, targetDimension === 'B');
+            }
+        }
+        return true;
+    },
+
     checkMapCollision(bounds, isDreamWorld) {
         if(!this.currentLevelData) return false;
 
@@ -551,8 +611,7 @@ const LevelManager = {
                 break;
 
             case 'lever':
-                //alternar estado
-                //abrir portão 'd'
+                this.activateInteractiveTarget('lever', tileX, tileY, isDreamWorld);
                 break;
 
             case 'sword':

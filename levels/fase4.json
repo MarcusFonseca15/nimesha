@@ -12,6 +12,7 @@
   " ": "Abismo / vazio",
   "^": "Espinhos",
   "L": "Lanterna",
+  "S": "Espada / item",
   "C": "Alavanca",
   "k": "Cristal / chave",
   "d": "Portão fechado",
@@ -235,9 +236,9 @@
  "dimensaoA": [
   "                  #########                  ",
   "                  #.......#                  ",
-  "       ##r###r####r.......#                  ",
-  "      #........d..r.....k.#                  ",
-  "     #..##r#######r.......#                  ",
+  "       ##r###r####r......##                  ",
+  "      #........d..r.....kS#                  ",
+  "     #..##r#######r......##                  ",
   "   ##..r          ###.#####                  ",
   "   #..#             #.#                      ",
   "   #..#             #.#   ###########        ",
@@ -272,9 +273,9 @@
  "dimensaoB": [
   "                  #########                  ",
   "                  #.......#                  ",
-  "         r  #r ####^...L..#                  ",
-  "      #   . . .d...^......#                  ",
-  "       .  r #  ####^......#                  ",
+  "         r  #r ####^...L.##                  ",
+  "      #   . . .d^^^^.....S#                  ",
+  "       .  r #  ####^.....##                  ",
   "       r          ###.#####                  ",
   "                    #.#                      ",
   "                    #.#   ###########        ",
@@ -385,6 +386,75 @@
    "soExisteEm": null
   }
  ],
+ "objetosInterativos": [
+  {
+   "uid": "f4-lever-27-25",
+   "tipo": "lever",
+   "x": 27,
+   "y": 25,
+   "dimensoes": ["B"],
+   "alvo": "f4-gate-portal-15-3"
+  },
+  {
+   "uid": "f4-gate-portal-15-3",
+   "tipo": "gate",
+   "glifo": "gate",
+   "dimensoes": ["A", "B"],
+   "tiles": [
+    { "x": 15, "y": 3 }
+   ]
+  }
+ ],
  "conexoes": [],
- "notas": []
+ "notas": [
+  {
+   "uid": "5bl88j5e",
+   "n": 1,
+   "x": 20,
+   "y": 3,
+   "texto": "Sala secreta acessivel somente destruindo a parede (charger)"
+  },
+  {
+   "uid": "sjb4mgdr",
+   "n": 2,
+   "x": 16,
+   "y": 12,
+   "texto": "Player pode destruir esses inimigos pra focar"
+  },
+  {
+   "uid": "kjtw9rmn",
+   "n": 3,
+   "x": 32,
+   "y": 12,
+   "texto": "Player pode conservar esse Charger para levar a Sala 1 e destruir a parede"
+  },
+  {
+   "uid": "npqwu1ld",
+   "n": 4,
+   "x": 31,
+   "y": 20,
+   "texto": "Só é possivel passar pela Dimensao B"
+  },
+  {
+   "uid": "5w0qr27r",
+   "n": 5,
+   "x": 25,
+   "y": 25,
+   "texto": "Player pode conservar esse Charger para levar a Sala 1 e destruir a parede"
+  },
+  {
+   "uid": "tf6i964g",
+   "n": 6,
+   "x": 14,
+   "y": 3,
+   "texto": "Portal abre com alavanca da sala 5"
+  },
+  {
+   "uid": "cflmu7bl",
+   "n": 7,
+   "x": 4,
+   "y": 11,
+   "texto": "Acessável somente por Dimensao A"
+  }
+ ]
 }
