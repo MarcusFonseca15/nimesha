@@ -182,6 +182,7 @@ const LevelManager = {
     totalLevels: 5,
     renderTileSize: 48, //16px * 3 = 48px na tela
     activatedLeverTargets: new Set(),
+    activatedLevers: new Set(),
     activePressurePlateTargets: new Set(),
     levelTransitionPending: false,
 
@@ -316,6 +317,7 @@ const LevelManager = {
         const response = await fetch(jsonPath);
         this.currentLevelData = await response.json();
         this.activatedLeverTargets.clear();
+        this.activatedLevers.clear();
         this.activePressurePlateTargets.clear();
         if (player.crystalCount >= TOTAL_GEMS) this.openFinalGate();
 
@@ -566,8 +568,28 @@ const LevelManager = {
             return false;
         }
 
-        if (!this.setInteractiveTargetState(target, true)) return false;
-        this.activatedLeverTargets.add(target.uid);
+        const activeBlock = levelData.blocos.find(block => block.glifo === target.glifoAtivado);
+        const targetTile = target.tiles && target.tiles[0];
+        const targetGrid = isDreamWorld ? levelData.dimensaoB : levelData.dimensaoA;
+        if (!activeBlock || typeof activeBlock.char !== 'string' ||
+            !targetTile || !Number.isInteger(targetTile.x) || !Number.isInteger(targetTile.y) ||
+            !Array.isArray(targetGrid) || typeof targetGrid[targetTile.y] !== 'string' ||
+            targetTile.x < 0 || targetTile.x >= targetGrid[targetTile.y].length) {
+            console.error(`Alvo interativo "${target.uid}" tem coordenadas inválidas.`);
+            return false;
+        }
+
+        const shouldActivate = targetGrid[targetTile.y][targetTile.x] === activeBlock.char
+            ? false
+            : true;
+        if (!this.setInteractiveTargetState(target, shouldActivate)) return false;
+        if (shouldActivate) {
+            this.activatedLeverTargets.add(target.uid);
+            this.activatedLevers.add(source.uid);
+        } else {
+            this.activatedLeverTargets.delete(target.uid);
+            this.activatedLevers.delete(source.uid);
+        }
         return true;
     },
 
@@ -829,7 +851,25 @@ const LevelManager = {
                     const cachedSprite = currentCache[glifo];
 
                     if (cachedSprite) {
-                        ctx.drawImage(cachedSprite, posX, posY, this.renderTileSize, this.renderTileSize);
+                        const lever = glifo === 'lever' &&
+                            Array.isArray(this.currentLevelData.objetosInterativos) &&
+                            this.currentLevelData.objetosInterativos.find(object =>
+                                object.tipo === 'lever' &&
+                                object.x === x &&
+                                object.y === y &&
+                                Array.isArray(object.dimensoes) &&
+                                object.dimensoes.includes(isDreamWorld ? 'B' : 'A') &&
+                                this.activatedLevers.has(object.uid)
+                            );
+                        if (lever) {
+                            ctx.save();
+                            ctx.translate(posX + this.renderTileSize, posY);
+                            ctx.scale(-1, 1);
+                            ctx.drawImage(cachedSprite, 0, 0, this.renderTileSize, this.renderTileSize);
+                            ctx.restore();
+                        } else {
+                            ctx.drawImage(cachedSprite, posX, posY, this.renderTileSize, this.renderTileSize);
+                        }
                     } else {
                         //FALLBACK DE COR
                         ctx.fillStyle = blocoInfo.cor;
