@@ -172,7 +172,8 @@ const PALETTES = {
         '#a8a8a8': '#4b73b2'
     }
 };
-const AUTOMATIC_SYMBOLS = ['spikes', 'gem', 'plate', 'final_gate'];
+const TOTAL_GEMS = 5;
+const AUTOMATIC_SYMBOLS = ['spikes', 'gem', 'final_gate'];
 const INTERACT_SYMBOLS = ['lever', 'sword'];
 
 const LevelManager = {
@@ -180,6 +181,8 @@ const LevelManager = {
     currentLevelIndex: 1,
     totalLevels: 5,
     renderTileSize: 48, //16px * 3 = 48px na tela
+    activatedLeverTargets: new Set(),
+    activePressurePlateTargets: new Set(),
 
     // CACHE DE SPRITES JÁ PROCESSADOS
     tileCache: {
@@ -311,6 +314,9 @@ const LevelManager = {
         this.isLoaded = false;
         const response = await fetch(jsonPath);
         this.currentLevelData = await response.json();
+        this.activatedLeverTargets.clear();
+        this.activePressurePlateTargets.clear();
+        if (player.crystalCount >= TOTAL_GEMS) this.openFinalGate();
 
         //Calcula tamanho do mapa 
         this.world.width = this.currentLevelData.largura * this.renderTileSize;
@@ -417,6 +423,8 @@ const LevelManager = {
                 }
             }
         }
+
+        this.updatePressurePlateTargets(playerBounds, isDreamWorld);
     },
 
     //OBJETOS DE INTERAÇÃO MANUAL (BOTAO DE AÇÃO)
@@ -478,7 +486,49 @@ const LevelManager = {
         this.currentLevelData[gridKey][tileY] = row.substring(0, tileX) + newChar + row.substring(tileX + 1);
     },
 
-    //========== ATIVAR OBJETOS INTERATIVOS
+    setInteractiveTargetState(target, isActive) {
+        const levelData = this.currentLevelData;
+        if (!target || target.tipo !== 'gate' || target.glifo !== 'gate' ||
+            target.glifoAtivado !== 'open_gate' || !Array.isArray(target.dimensoes) ||
+            !Array.isArray(target.tiles) || target.dimensoes.length === 0 || target.tiles.length === 0) {
+            console.error('Alavancas e placas só podem ativar gates comuns.');
+            return false;
+        }
+
+        const targetGlyph = isActive ? target.glifoAtivado : target.glifo;
+        const targetBlock = levelData.blocos.find(block => block.glifo === targetGlyph);
+        if (!targetBlock || typeof targetBlock.char !== 'string') {
+            console.error(`Não existe bloco para o glifo "${targetGlyph}".`);
+            return false;
+        }
+
+        const hasValidTarget = target.dimensoes.every(targetDimension =>
+            (targetDimension === 'A' || targetDimension === 'B') &&
+            target.tiles.every(tile => {
+                const grid = targetDimension === 'B' ? levelData.dimensaoB : levelData.dimensaoA;
+                return tile && Number.isInteger(tile.x) && Number.isInteger(tile.y) &&
+                    tile.x >= 0 && tile.x < levelData.largura &&
+                    tile.y >= 0 && tile.y < levelData.altura &&
+                    Array.isArray(grid) && typeof grid[tile.y] === 'string' &&
+                    tile.x < grid[tile.y].length;
+            })
+        );
+        if (!hasValidTarget) {
+            console.error(`Alvo interativo "${target.uid}" tem coordenadas ou dimensões inválidas.`);
+            return false;
+        }
+
+        for (const targetDimension of target.dimensoes) {
+            for (const tile of target.tiles) {
+                const grid = targetDimension === 'B' ? levelData.dimensaoB : levelData.dimensaoA;
+                if (grid[tile.y][tile.x] !== targetBlock.char) {
+                    this.setTileAt(tile.x, tile.y, targetBlock.char, targetDimension === 'B');
+                }
+            }
+        }
+        return true;
+    },
+
     activateInteractiveTarget(sourceType, tileX, tileY, isDreamWorld) {
         const levelData = this.currentLevelData;
         const interactiveObjects = levelData && levelData.objetosInterativos;
@@ -502,37 +552,78 @@ const LevelManager = {
         }
 
         const target = interactiveObjects.find(object => object.uid === source.alvo);
-        if (!target || typeof target.glifoAtivado !== 'string' ||
-            !Array.isArray(target.dimensoes) || !Array.isArray(target.tiles) ||
-            target.dimensoes.length === 0 || target.tiles.length === 0) {
-            console.error(`Alvo interativo "${source.alvo}" está sem dado de ativaçao`);
+        if (!target || target.tipo !== 'gate' || target.glifo !== 'gate' ||
+            target.glifoAtivado !== 'open_gate') {
+            console.error(`Alavancas não podem ativar o alvo "${source.alvo}".`);
             return false;
         }
 
-        const activatedBlock = levelData.blocos.find(block => block.glifo === target.glifoAtivado);
-        if (!activatedBlock || typeof activatedBlock.char !== 'string') {
+        if (!this.setInteractiveTargetState(target, true)) return false;
+        this.activatedLeverTargets.add(target.uid);
+        return true;
+    },
+
+    updatePressurePlateTargets(playerBounds, isDreamWorld) {
+        const interactiveObjects = this.currentLevelData && this.currentLevelData.objetosInterativos;
+        if (!Array.isArray(interactiveObjects)) return;
+
+        const dimension = isDreamWorld ? 'B' : 'A';
+        const pressedTargets = new Set();
+        for (const source of interactiveObjects) {
+            if (source.tipo !== 'plate' || typeof source.alvo !== 'string' ||
+                !Array.isArray(source.dimensoes) || !source.dimensoes.includes(dimension)) {
+                continue;
+            }
+
+            const plateBounds = {
+                x: source.x * this.renderTileSize,
+                y: source.y * this.renderTileSize,
+                width: this.renderTileSize,
+                height: this.renderTileSize
+            };
+            if (this.isAABBCollision(playerBounds, plateBounds)) {
+                pressedTargets.add(source.alvo);
+            }
+        }
+
+        const targetsToUpdate = new Set([
+            ...this.activePressurePlateTargets,
+            ...pressedTargets
+        ]);
+        const previouslyPressedTargets = this.activePressurePlateTargets;
+        this.activePressurePlateTargets = pressedTargets;
+
+        for (const targetUid of targetsToUpdate) {
+            const wasActive = previouslyPressedTargets.has(targetUid) ||
+                this.activatedLeverTargets.has(targetUid);
+            const isActive = pressedTargets.has(targetUid) ||
+                this.activatedLeverTargets.has(targetUid);
+            if (wasActive === isActive) continue;
+
+            const target = interactiveObjects.find(object => object.uid === targetUid);
+            this.setInteractiveTargetState(target, isActive);
+        }
+    },
+
+    openFinalGate() {
+        const levelData = this.currentLevelData;
+        if (!levelData) return false;
+
+        const closedGate = levelData.blocos.find(block => block.glifo === 'final_gate');
+        const openGate = levelData.blocos.find(block => block.glifo === 'open_final_gate');
+        if (!closedGate || !openGate) {
+            console.error('A fase precisa definir final_gate e open_final_gate.');
             return false;
         }
 
-        const hasValidTarget = target.dimensoes.every(targetDimension =>
-            (targetDimension === 'A' || targetDimension === 'B') &&
-            target.tiles.every(tile => {
-                const grid = targetDimension === 'B' ? levelData.dimensaoB : levelData.dimensaoA;
-                return tile && Number.isInteger(tile.x) && Number.isInteger(tile.y) &&
-                    tile.x >= 0 && tile.x < levelData.largura &&
-                    tile.y >= 0 && tile.y < levelData.altura &&
-                    Array.isArray(grid) && typeof grid[tile.y] === 'string' &&
-                    tile.x < grid[tile.y].length;
-            })
-        );
-        if (!hasValidTarget) {
-            console.error(`Sem alvo interativo "${source.alvo}" nessa coordenada ou dimensão.`);
-            return false;
-        }
-
-        for (const targetDimension of target.dimensoes) {
-            for (const tile of target.tiles) {
-                this.setTileAt(tile.x, tile.y, activatedBlock.char, targetDimension === 'B');
+        for (const [gridKey, isDreamWorld] of [['dimensaoA', false], ['dimensaoB', true]]) {
+            const grid = levelData[gridKey];
+            for (let tileY = 0; tileY < grid.length; tileY++) {
+                for (let tileX = 0; tileX < grid[tileY].length; tileX++) {
+                    if (grid[tileY][tileX] === closedGate.char) {
+                        this.setTileAt(tileX, tileY, openGate.char, isDreamWorld);
+                    }
+                }
             }
         }
         return true;
@@ -600,10 +691,7 @@ const LevelManager = {
                 this.setTileAt(tileX, tileY, floorInfo.char, isDreamWorld);
                 player.crystalCount += 1;
                 SoundManager.sfx('gem_collect');
-                break;
-
-            case 'plate':
-                //abrir portao temporariamente
+                if (player.crystalCount >= TOTAL_GEMS) this.openFinalGate();
                 break;
 
             case 'final_gate':

@@ -23,6 +23,7 @@
   "l": "dirt_right",
   "S": "sword",
   "D": "final_gate",
+  "~": "open_final_gate",
   "a": "dirt_top_left",
   "b": "dirt_pebbles",
   "e": "dirt",
@@ -165,8 +166,15 @@
    "char": "D",
    "nome": "final_gate",
    "cor": "#2ecc71",
-   "categoria": "object",
+   "categoria": "solid",
    "glifo": "final_gate"
+  },
+  {
+   "char": "~",
+   "nome": "open_final_gate",
+   "cor": "#2ecc71",
+   "categoria": "object",
+   "glifo": "open_final_gate"
   },
   {
    "char": "x",
