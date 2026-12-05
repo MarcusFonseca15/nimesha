@@ -434,7 +434,6 @@ const LevelManager = {
         }
 
         if (!isInsideOpenFinalGate) this.levelTransitionPending = false;
-        this.updatePressurePlateTargets(playerBounds, isDreamWorld);
     },
 
     //OBJETOS DE INTERAÇÃO MANUAL (BOTAO DE AÇÃO)
@@ -593,9 +592,14 @@ const LevelManager = {
         return true;
     },
 
-    updatePressurePlateTargets(playerBounds, isDreamWorld) {
+    updatePressurePlateTargets(entityBounds, isDreamWorld) {
         const interactiveObjects = this.currentLevelData && this.currentLevelData.objetosInterativos;
         if (!Array.isArray(interactiveObjects)) return;
+
+        if (!Array.isArray(entityBounds)) {
+            console.error('As hitboxes das entidades devem ser fornecidas como uma lista.');
+            return;
+        }
 
         const dimension = isDreamWorld ? 'B' : 'A';
         const pressedTargets = new Set();
@@ -611,7 +615,7 @@ const LevelManager = {
                 width: this.renderTileSize,
                 height: this.renderTileSize
             };
-            if (this.isAABBCollision(playerBounds, plateBounds)) {
+            if (entityBounds.some(bounds => this.isAABBCollision(bounds, plateBounds))) {
                 pressedTargets.add(source.alvo);
             }
         }

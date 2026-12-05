@@ -207,6 +207,27 @@ function gameLoop(timestamp) {
 
         enemies.forEach(enemy => enemy.update(deltaTime, player, isDreamWorld));
 
+        const pressurePlateBounds = [];
+        if (!player.isDead) {
+            pressurePlateBounds.push(player.getBoundingBox(player.x, player.y));
+        }
+
+        const currentDimension = isDreamWorld ? 'blue' : 'yellow';
+        for (const enemy of enemies) {
+            if (!enemy.isAlive ||
+                (enemy.dimension !== 'both' && enemy.dimension !== currentDimension)) {
+                continue;
+            }
+
+            pressurePlateBounds.push({
+                x: enemy.x,
+                y: enemy.y,
+                width: enemy.size,
+                height: enemy.size
+            });
+        }
+        LevelManager.updatePressurePlateTargets(pressurePlateBounds, isDreamWorld);
+
         updateParticles(deltaTime);
 
         camera.update(player, WORLD.width, WORLD.height);
