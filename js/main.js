@@ -226,7 +226,8 @@ function gameLoop(timestamp) {
                 height: enemy.size
             });
         }
-        LevelManager.updatePressurePlateTargets(pressurePlateBounds, isDreamWorld);
+        //liberar a placa, e release_time
+        LevelManager.updatePressurePlateTargets(pressurePlateBounds, isDreamWorld, deltaTime);
 
         updateParticles(deltaTime);
 

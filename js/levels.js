@@ -185,6 +185,7 @@ const LevelManager = {
     activatedLevers: new Set(),
     activePressurePlateTargets: new Set(),
     activePressurePlates: new Set(),
+    pressurePlateReleaseTimers: new Map(),
     levelTransitionPending: false,
 
     // CACHE DE SPRITES JÁ PROCESSADOS
@@ -321,6 +322,7 @@ const LevelManager = {
         this.activatedLevers.clear();
         this.activePressurePlateTargets.clear();
         this.activePressurePlates.clear();
+        this.pressurePlateReleaseTimers.clear();
         if (player.crystalCount >= TOTAL_GEMS) this.openFinalGate();
 
         //Calcula tamanho do mapa 
@@ -594,7 +596,7 @@ const LevelManager = {
         return true;
     },
 
-    updatePressurePlateTargets(entityBounds, isDreamWorld) {
+    updatePressurePlateTargets(entityBounds, isDreamWorld, deltaTime) {
         const interactiveObjects = this.currentLevelData && this.currentLevelData.objetosInterativos;
         if (!Array.isArray(interactiveObjects)) return;
 
@@ -602,15 +604,22 @@ const LevelManager = {
             console.error('As hitboxes das entidades devem ser fornecidas como uma lista.');
             return;
         }
+        if (!Number.isFinite(deltaTime) || deltaTime < 0) {
+            console.error('O deltaTime das placas de pressão deve ser um número não negativo.');
+            return;
+        }
 
         const dimension = isDreamWorld ? 'B' : 'A';
-        const pressedTargets = new Set();
         const pressedPlates = new Set();
+        const platesByUid = new Map();
         for (const source of interactiveObjects) {
-            if (source.tipo !== 'plate' ||
-                !Array.isArray(source.dimensoes) || !source.dimensoes.includes(dimension)) {
+            if (source.tipo !== 'plate') continue;
+            if (typeof source.uid !== 'string' || source.uid.length === 0) {
+                console.error('Cada placa de pressão precisa de um UID.');
                 continue;
             }
+            platesByUid.set(source.uid, source);
+            if (!Array.isArray(source.dimensoes) || !source.dimensoes.includes(dimension)) continue;
 
             const plateBounds = {
                 x: source.x * this.renderTileSize,
@@ -620,9 +629,6 @@ const LevelManager = {
             };
             if (entityBounds.some(bounds => this.isAABBCollision(bounds, plateBounds))) {
                 pressedPlates.add(source.uid);
-                if (typeof source.alvo === 'string') {
-                    pressedTargets.add(source.alvo);
-                }
             }
         }
 
@@ -630,13 +636,44 @@ const LevelManager = {
             if (!this.activePressurePlates.has(plateUid)) {
                 SoundManager.sfx('plate_press');
             }
+            this.activePressurePlates.add(plateUid);
+            this.pressurePlateReleaseTimers.delete(plateUid);
         }
-        for (const plateUid of this.activePressurePlates) {
-            if (!pressedPlates.has(plateUid)) {
+        for (const plateUid of [...this.activePressurePlates]) {
+            if (pressedPlates.has(plateUid)) continue;
+
+            const source = platesByUid.get(plateUid);
+            if (!source) {
+                console.error(`Placa de pressão "${plateUid}" não encontrada.`);
+                continue;
+            }
+            if (!Number.isFinite(source.release_time) || source.release_time < 0) {
+                console.error(`A placa "${plateUid}" precisa de um release_time não negativo.`);
+                continue;
+            }
+
+            let remainingTime = this.pressurePlateReleaseTimers.get(plateUid);
+            if (remainingTime === undefined) {
+                remainingTime = source.release_time;
+            }
+            remainingTime -= deltaTime;
+
+            if (remainingTime <= 0) {
+                this.activePressurePlates.delete(plateUid);
+                this.pressurePlateReleaseTimers.delete(plateUid);
                 SoundManager.sfx('plate_release');
+            } else {
+                this.pressurePlateReleaseTimers.set(plateUid, remainingTime);
             }
         }
-        this.activePressurePlates = pressedPlates;
+
+        const pressedTargets = new Set();
+        for (const plateUid of this.activePressurePlates) {
+            const source = platesByUid.get(plateUid);
+            if (source && typeof source.alvo === 'string') {
+                pressedTargets.add(source.alvo);
+            }
+        }
 
         const targetsToUpdate = new Set([
             ...this.activePressurePlateTargets,
