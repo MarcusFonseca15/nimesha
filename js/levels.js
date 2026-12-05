@@ -785,9 +785,13 @@ const LevelManager = {
         }
 
         this.levelTransitionPending = true;
-        loadLevelNumber(nextLevelIndex).catch(error => {
-            console.error(`Não foi possível carregar a fase ${nextLevelIndex}:`, error);
-        });
+        loadLevelNumber(nextLevelIndex)
+            .then(() => {
+                player.crystalCount = 0;
+            })
+            .catch(error => {
+                console.error(`Não foi possível carregar a fase ${nextLevelIndex}:`, error);
+            });
     },
 
     checkMapCollision(bounds, isDreamWorld) {
