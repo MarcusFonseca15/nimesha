@@ -173,7 +173,7 @@ const PALETTES = {
     }
 };
 const TOTAL_GEMS = 5;
-const AUTOMATIC_SYMBOLS = ['spikes', 'gem', 'final_gate'];
+const AUTOMATIC_SYMBOLS = ['spikes', 'gem', 'open_final_gate'];
 const INTERACT_SYMBOLS = ['lever', 'sword'];
 
 const LevelManager = {
@@ -183,6 +183,7 @@ const LevelManager = {
     renderTileSize: 48, //16px * 3 = 48px na tela
     activatedLeverTargets: new Set(),
     activePressurePlateTargets: new Set(),
+    levelTransitionPending: false,
 
     // CACHE DE SPRITES JÁ PROCESSADOS
     tileCache: {
@@ -375,9 +376,10 @@ const LevelManager = {
 
     //Carrega a fase dinamicamente pelo número
     async loadLevelByIndex(levelIndex, onComplete) {
-        this.currentLevelIndex = levelIndex;
         const jsonPath = `levels/fase${levelIndex}.json`;
-        return await this.loadLevel(jsonPath, onComplete);
+        const levelInfo = await this.loadLevel(jsonPath, onComplete);
+        this.currentLevelIndex = levelIndex;
+        return levelInfo;
     },
 
     //COLISAO
@@ -395,6 +397,7 @@ const LevelManager = {
         if(!this.currentLevelData) return;
 
         const mapGrid = isDreamWorld ? this.currentLevelData.dimensaoB:this.currentLevelData.dimensaoA;
+        let isInsideOpenFinalGate = false;
 
         const startTileX = Math.floor(playerBounds.x / this.renderTileSize);
         const endTileX = Math.floor((playerBounds.x + playerBounds.width - 1) / this.renderTileSize);
@@ -417,13 +420,18 @@ const LevelManager = {
                         height: this.renderTileSize
                     };
 
+                    //passar pelo portao final passa fase
                     if (this.isAABBCollision(playerBounds, tileBounds)) {
+                        if (blocoInfo.glifo === 'open_final_gate') {
+                            isInsideOpenFinalGate = true;
+                        }
                         this.objectEffect(blocoInfo.glifo, tileX, tileY, isDreamWorld);
                     }
                 }
             }
         }
 
+        if (!isInsideOpenFinalGate) this.levelTransitionPending = false;
         this.updatePressurePlateTargets(playerBounds, isDreamWorld);
     },
 
@@ -629,6 +637,22 @@ const LevelManager = {
         return true;
     },
 
+    //AVANÇAR DE FASE
+    advanceToNextLevel() {
+        if (this.levelTransitionPending) return;
+
+        const nextLevelIndex = this.currentLevelIndex + 1;
+        if (nextLevelIndex > this.totalLevels) {
+            this.levelTransitionPending = true;
+            return;
+        }
+
+        this.levelTransitionPending = true;
+        loadLevelNumber(nextLevelIndex).catch(error => {
+            console.error(`Não foi possível carregar a fase ${nextLevelIndex}:`, error);
+        });
+    },
+
     checkMapCollision(bounds, isDreamWorld) {
         if(!this.currentLevelData) return false;
 
@@ -694,8 +718,8 @@ const LevelManager = {
                 if (player.crystalCount >= TOTAL_GEMS) this.openFinalGate();
                 break;
 
-            case 'final_gate':
-                //avançar fase
+            case 'open_final_gate':
+                this.advanceToNextLevel();
                 break;
 
             case 'lever':
