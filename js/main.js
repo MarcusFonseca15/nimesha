@@ -8,7 +8,8 @@ const GAME_STATE = Object.freeze({
     FADING: 'transicao',
     PLAYING: 'jogando',
     PAUSED: 'pausado',
-    DEAD: 'morto'
+    DEAD: 'morto',
+    VICTORY: 'vitoria'
 });
 
 //Mostrar menu
@@ -92,13 +93,13 @@ loadLevelNumber(1).catch(error => {
 });
 
 //RESTART - recarrega a fase e clareia a tela
-function restartGame() {
+function restartGame(levelIndex = LevelManager.currentLevelIndex) {
     player.respawn();
     isDreamWorld = false;
     SoundManager.swapDimensionMusic(false);
     particles.length = 0;
     deathTimer = 0;
-    loadLevelNumber(LevelManager.currentLevelIndex);
+    loadLevelNumber(levelIndex);
 
     gameState = GAME_STATE.FADING;
     fadeTimer = FADE_TIME; //pula a parte do menu, só clareia
@@ -191,6 +192,9 @@ function draw() {
     //TELA DE RESTART
     if (gameState === GAME_STATE.DEAD) {
         UI.drawDeathScreen(ctx, canvas.width, canvas.height, Math.min(1, fadeTimer / FADE_TIME));
+    }
+    if (gameState === GAME_STATE.VICTORY) {
+        UI.drawVictoryScreen(ctx, canvas.width, canvas.height);
     }
 } //End de draw
 
@@ -305,13 +309,17 @@ window.addEventListener('keydown', (event) => {
     }
 
     //Pause e impede repetir enqt pressiona
-    if (event.code === 'KeyP' && !event.repeat && gameState !== GAME_STATE.DEAD) {
+    if (event.code === 'KeyP' && !event.repeat &&
+        gameState !== GAME_STATE.DEAD && gameState !== GAME_STATE.VICTORY) {
         togglePause();
     }
 
     //R reinicia, mas so depois que escureceu tudo
     if (event.code === 'KeyR' && gameState === GAME_STATE.DEAD && fadeTimer >= FADE_TIME) {
         restartGame();
+    }
+    if (event.code === 'KeyR' && !event.repeat && gameState === GAME_STATE.VICTORY) {
+        restartGame(1);
     }
 });
 
@@ -357,6 +365,10 @@ canvas.addEventListener('click', (event) => {
         if (fadeTimer >= FADE_TIME) {
             restartGame();
         }
+        return;
+    }
+    if (gameState === GAME_STATE.VICTORY) {
+        restartGame(1);
         return;
     }
 

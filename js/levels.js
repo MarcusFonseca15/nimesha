@@ -179,7 +179,7 @@ const INTERACT_SYMBOLS = ['lever', 'sword'];
 const LevelManager = {
     currentLevelData: null,
     currentLevelIndex: 1,
-    totalLevels: 5,
+    totalLevels: 4,
     renderTileSize: 48, //16px * 3 = 48px na tela
     activatedLeverTargets: new Set(),
     activatedLevers: new Set(),
@@ -725,6 +725,7 @@ const LevelManager = {
         const nextLevelIndex = this.currentLevelIndex + 1;
         if (nextLevelIndex > this.totalLevels) {
             this.levelTransitionPending = true;
+            gameState = GAME_STATE.VICTORY;
             return;
         }
 

@@ -156,6 +156,22 @@ const UI = {
         ctx.restore();
     },
 
+    //TELA DE VITORIA, recomeça do inicio
+    drawVictoryScreen(ctx, canvasWidth, canvasHeight) {
+        ctx.save();
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.9)';
+        ctx.fillRect(0, 0, canvasWidth, canvasHeight);
+
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#ffffec';
+        ctx.font = 'bold 40px sans-serif';
+        ctx.fillText('VOCÊ VENCEU', canvasWidth / 2, canvasHeight / 2 - 20);
+        ctx.font = '16px sans-serif';
+        ctx.fillText('clique ou aperte R para jogar novamente', canvasWidth / 2, canvasHeight / 2 + 30);
+        ctx.restore();
+    },
+
     isButtonClicked(mouse, btn) {
         if (!btn) {
             return false;
