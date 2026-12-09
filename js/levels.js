@@ -172,7 +172,6 @@ const PALETTES = {
         '#a8a8a8': '#4b73b2'
     }
 };
-const TOTAL_GEMS = 5;
 const AUTOMATIC_SYMBOLS = ['spikes', 'gem', 'open_final_gate'];
 const INTERACT_SYMBOLS = ['lever', 'sword'];
 
@@ -180,6 +179,7 @@ const LevelManager = {
     currentLevelData: null,
     currentLevelIndex: 1,
     totalLevels: 4,
+    totalGems: 0,
     renderTileSize: 48, //16px * 3 = 48px na tela
     activatedLeverTargets: new Set(),
     activatedLevers: new Set(),
@@ -318,12 +318,24 @@ const LevelManager = {
         this.isLoaded = false;
         const response = await fetch(jsonPath);
         this.currentLevelData = await response.json();
+        //contagem de gemas
+        const gemGrids = [
+            this.currentLevelData.dimensaoA,
+            this.currentLevelData.dimensaoB
+        ];
+        this.totalGems = gemGrids.reduce(
+            (total, grid) => total + grid.reduce(
+                (gridTotal, row) => gridTotal + row.split('k').length - 1,
+                0
+            ),
+            0
+        );
         this.activatedLeverTargets.clear();
         this.activatedLevers.clear();
         this.activePressurePlateTargets.clear();
         this.activePressurePlates.clear();
         this.pressurePlateReleaseTimers.clear();
-        if (player.crystalCount >= TOTAL_GEMS) this.openFinalGate();
+        if (player.crystalCount >= this.totalGems) this.openFinalGate();
 
         //Calcula tamanho do mapa 
         this.world.width = this.currentLevelData.largura * this.renderTileSize;
@@ -856,7 +868,7 @@ const LevelManager = {
                 this.setTileAt(tileX, tileY, floorInfo.char, isDreamWorld);
                 player.crystalCount += 1;
                 SoundManager.sfx('gem_collect');
-                if (player.crystalCount >= TOTAL_GEMS) this.openFinalGate();
+                if (player.crystalCount >= this.totalGems) this.openFinalGate();
                 break;
 
             case 'open_final_gate':
@@ -940,7 +952,7 @@ const LevelManager = {
 
         if (!isInsideLethalTile) return;
 
-        //morre na hora, player perde as 3 vidas e o inimigo explode
+        //morre na hora, player perde todo HP e o inimigo explode
         if (isPlayer) {
             entity.die();
         } else {
