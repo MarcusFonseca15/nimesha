@@ -608,6 +608,7 @@ const LevelManager = {
         const levelData = this.currentLevelData;
         const interactiveObjects = levelData && levelData.objetosInterativos;
         const dimension = isDreamWorld ? 'B' : 'A';
+        const leverKey = `${dimension}:${tileX},${tileY}`;
 
         if (!Array.isArray(interactiveObjects)) {
             console.error('Não encontrou objeto interativo nessa fase');
@@ -650,10 +651,10 @@ const LevelManager = {
         if (!this.setInteractiveTargetState(target, shouldActivate)) return false;
         if (shouldActivate) {
             this.activatedLeverTargets.add(target.uid);
-            this.activatedLevers.add(source.uid);
+            this.activatedLevers.add(leverKey);
         } else {
             this.activatedLeverTargets.delete(target.uid);
-            this.activatedLevers.delete(source.uid);
+            this.activatedLevers.delete(leverKey);
         }
         return true;
     },
@@ -938,6 +939,7 @@ const LevelManager = {
 
         const mapGrid = isDreamWorld ? this.currentLevelData.dimensaoB : this.currentLevelData.dimensaoA;
         const currentCache = isDreamWorld ? this.tileCache.blue : this.tileCache.yellow;
+        const dimension = isDreamWorld ? 'B' : 'A';
 
         ctx.imageSmoothingEnabled = false;
 
@@ -956,17 +958,9 @@ const LevelManager = {
                     const cachedSprite = currentCache[glifo];
 
                     if (cachedSprite) {
-                        const lever = glifo === 'lever' &&
-                            Array.isArray(this.currentLevelData.objetosInterativos) &&
-                            this.currentLevelData.objetosInterativos.find(object =>
-                                object.tipo === 'lever' &&
-                                object.x === x &&
-                                object.y === y &&
-                                Array.isArray(object.dimensoes) &&
-                                object.dimensoes.includes(isDreamWorld ? 'B' : 'A') &&
-                                this.activatedLevers.has(object.uid)
-                            );
-                        if (lever) {
+                        const isLeverFlipped = glifo === 'lever' &&
+                            this.activatedLevers.has(`${dimension}:${x},${y}`);
+                        if (isLeverFlipped) {
                             ctx.save();
                             ctx.translate(posX + this.renderTileSize, posY);
                             ctx.scale(-1, 1);
