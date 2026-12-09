@@ -373,7 +373,7 @@
    "tipo": "plate",
    "x": 15,
    "y": 19,
-   "release_time": 1.5,
+   "release_time": 2.5,
    "dimensoes": ["A", "B"],
    "alvo": "f2-gate-exit-9-21"
   },
