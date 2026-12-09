@@ -118,9 +118,8 @@ function draw() {
         shakeY = (Math.random() * 2 - 1) * camera.shakeStrength;
     }
     //segura o shake dentro do mapa, senao aparece borda branca
-    const viewX = Math.min(Math.max(0, camera.x - shakeX), WORLD.width - camera.width);
-    const viewY = Math.min(Math.max(0, camera.y - shakeY), WORLD.height - camera.height);
-    ctx.translate(-viewX, -viewY);
+    const viewPosition = camera.getViewPosition(WORLD.width, WORLD.height, shakeX, shakeY);
+    ctx.translate(-viewPosition.x, -viewPosition.y);
 
     //matriz de blocos da dimensão ativa
     LevelManager.drawMap(ctx, isDreamWorld);

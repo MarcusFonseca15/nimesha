@@ -15,13 +15,27 @@ class Camera {
         //seguir HORIZONTALMENTE
         this.x = playerCentroX - this.width / 2;
         //seguir VERTICALMENTE
-        const targetY = playerCentroY - this.height / 2;
-        const maxY = worldHeight - this.height;
-
-        this.y = Math.min(Math.max(0, targetY), maxY);
+        this.y = playerCentroY - this.height / 2;
 
         //clamping geral pra camera não mostrar fora do mapa
-        this.x = Math.min(Math.max(0, this.x), worldWidth - this.width);
-        this.y = Math.min(Math.max(0, this.y), worldHeight - this.height);
+        const position = this.clampPosition(this.x, this.y, worldWidth, worldHeight);
+        this.x = position.x;
+        this.y = position.y;
+    }
+
+    getViewPosition(worldWidth, worldHeight, shakeX, shakeY) {
+        return this.clampPosition(
+            this.x - shakeX,
+            this.y - shakeY,
+            worldWidth,
+            worldHeight
+        );
+    }
+
+    clampPosition(x, y, worldWidth, worldHeight) {
+        return {
+            x: Math.min(Math.max(0, x), worldWidth - this.width),
+            y: Math.min(Math.max(0, y), worldHeight - this.height)
+        };
     }
 }
