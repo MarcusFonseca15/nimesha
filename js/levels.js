@@ -200,7 +200,7 @@ const LevelManager = {
 
     /////////
     debug: false, //desenhar contorno dos tiles colididos
-    debugTiles: [],//tiles testados no frame atual
+    debugTiles: [],//tiles sólidos que colidiram neste frame
 
     world:{width: 0, height: 0},
 
@@ -241,10 +241,10 @@ const LevelManager = {
             let minDistance = Infinity;
 
             for (const item of paletteTargets) {
-                //Distância Euclidiana de cor
+                //Distância de Manhattan entre as cores RGB
                 const dist = Math.abs(pr - item.r) + Math.abs(pg - item.g) + Math.abs(pb - item.b);
                 
-                // tolerância de 15 tons de variação
+                //limite total de 15 tons das diferenças nos três canais RGB
                 if (dist < minDistance && dist <= 15) {
                     minDistance = dist;
                     closestMatch = item;
@@ -302,7 +302,7 @@ const LevelManager = {
                 }
             };
 
-            //Fallback de cor
+            //usa a cor do bloco se o sprite não carregar
             img.onerror = () => {
                 this.tilesLoadedCount++;
                 if (this.tilesLoadedCount === this.totalTilesToLoad) {

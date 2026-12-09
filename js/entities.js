@@ -130,8 +130,8 @@ class Player extends Entity {
         this.animationTimer = 0;
 
         this.crystalCount = 0;
-        this.hitCooldownTimer = 0; //1min
-        this.regeneraTimer = 0; //1min
+        this.hitCooldownTimer = 0; //tempo restante do cooldown de dano (1seg)
+        this.regeneraTimer = 0; //tempo acumulado para regeneração (20seg)
         this.isDead = false;
         this.dimensionSwitchCooldownTimer = 0;
 
@@ -308,7 +308,7 @@ class Player extends Entity {
             this.swordOffset -= this.swordOffset * Math.min(1, deltaTime * 15);
         }
 
-        //Renegerar de 1min
+        //Regenera 1 HP a cada 20 segundos
         if(this.hp < this.maxHp){
             this.regeneraTimer += deltaTime;
             if(this.regeneraTimer>=20.0){
@@ -599,7 +599,7 @@ class Enemy extends Entity {
         const currentDimension = isDreamWorld ? 'blue' : 'yellow';
         const isActiveInDimension = (this.dimension === 'both') || (this.dimension === currentDimension);
 
-        // Se for MonoDim. e o jogador estiver na outra dimensão, CONGELA (Save-State)
+        // Pausa a IA e o movimento enquanto a dimensão do inimigo está inativa
         if (!isActiveInDimension) return;
 
         this.updateSpikeDamage(deltaTime, isDreamWorld);

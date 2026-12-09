@@ -279,7 +279,7 @@ const UI = {
             ctx.canvas.style.cursor = 'default';
         }
 
-        //CONTROLE ATUAL (clicar em options alterna)
+        //LABEL do input atual
         ctx.fillStyle = '#1f0060';
         ctx.font = 'bold 14px sans-serif';
         const inputLabel = configInput === 'space' ? 'Espaço' : 'Piscar (Webcam)';

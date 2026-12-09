@@ -320,7 +320,7 @@ window.addEventListener('keydown', (event) => {
         togglePause();
     }
 
-    //R reinicia, mas so depois que escureceu tudo
+    //Na tela de morte o R reinicia dps do fade escurecer
     if (event.code === 'KeyR' && gameState === GAME_STATE.DEAD && fadeTimer >= FADE_TIME) {
         restartGame();
     }
