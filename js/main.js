@@ -4,7 +4,6 @@ const ctx = canvas.getContext('2d');
 
 const GAME_STATE = Object.freeze({
     MENU: 'menu',
-    CUTSCENE: 'cutscene',
     FADING: 'transicao',
     PLAYING: 'jogando',
     PAUSED: 'pausado',
@@ -350,10 +349,6 @@ canvas.addEventListener('mousemove', (event) => {
     // Posição na tela (usada pelo hover dos botões do menu)
     mouse.screenX = screenX;
     mouse.screenY = screenY;
-
-    // Converte a posição do cursor na tela pra posição real no mundo do jogo
-    mouse.x = screenX + camera.x;
-    mouse.y = screenY + camera.y;
 });
 
 //mouse saiu do canvas: tira o hover dos botões
@@ -398,8 +393,6 @@ canvas.addEventListener('click', (event) => {
         return;
     }
 
-    mouse.x = screenX + camera.x;
-    mouse.y = screenY + camera.y;
     mouse.clicked = true;
 });
 
