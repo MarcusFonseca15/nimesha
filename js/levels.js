@@ -410,6 +410,15 @@ const LevelManager = {
         return !(AisRight || AisLeft || AisAbove || AisBelow);
     },
 
+    getTileBounds(tileX, tileY) {
+        return {
+            x: tileX * this.renderTileSize,
+            y: tileY * this.renderTileSize,
+            width: this.renderTileSize,
+            height: this.renderTileSize
+        };
+    },
+
     //OBJETOS GATILHO DE COLISÃO AUTOMÁTICA
     checkAutoTriggers(entityBounds, isDreamWorld, entity = player){
         if(!this.currentLevelData) return;
@@ -433,12 +442,7 @@ const LevelManager = {
                 const blocoInfo = this.currentLevelData.blocos.find(b => b.char === charAtPos);
 
                 if (blocoInfo && AUTOMATIC_SYMBOLS.includes(blocoInfo.glifo)) {
-                    const tileBounds = {
-                        x: tileX * this.renderTileSize,
-                        y: tileY * this.renderTileSize,
-                        width: this.renderTileSize,
-                        height: this.renderTileSize
-                    };
+                    const tileBounds = this.getTileBounds(tileX, tileY);
 
                     if (this.isAABBCollision(entityBounds, tileBounds)) {
                         if (!isPlayer) {
@@ -491,12 +495,7 @@ const LevelManager = {
                 const blocoInfo = this.currentLevelData.blocos.find(b => b.char === charAtPos);
 
                 if (blocoInfo && INTERACT_SYMBOLS.includes(blocoInfo.glifo)) {
-                    const tileBounds = {
-                        x: tileX * this.renderTileSize,
-                        y: tileY * this.renderTileSize,
-                        width: this.renderTileSize,
-                        height: this.renderTileSize
-                    };
+                    const tileBounds = this.getTileBounds(tileX, tileY);
 
                     if (this.isAABBCollision(interactBounds, tileBounds)) {
                         if (!onlyCheck) {
@@ -540,12 +539,7 @@ const LevelManager = {
                 );
                 if (!block || (block.glifo !== 'gate' && block.glifo !== 'final_gate')) continue;
 
-                const tileBounds = {
-                    x: tileX * this.renderTileSize,
-                    y: tileY * this.renderTileSize,
-                    width: this.renderTileSize,
-                    height: this.renderTileSize
-                };
+                const tileBounds = this.getTileBounds(tileX, tileY);
                 if (!this.isAABBCollision(interactBounds, tileBounds)) continue;
 
                 if (block.glifo === 'final_gate') {
@@ -832,12 +826,7 @@ const LevelManager = {
                     blocoInfo.categoria === 'solid' || blocoInfo.categoria === 'void'
                 );
 
-                const tileBounds = {
-                    x: tileX * this.renderTileSize,
-                    y: tileY * this.renderTileSize,
-                    width: this.renderTileSize,
-                    height: this.renderTileSize
-                };
+                const tileBounds = this.getTileBounds(tileX, tileY);
 
                 // (debug) caixa no tile sólido que colide com a AABB
                 if (this.debug && isSolid && this.isAABBCollision(bounds, tileBounds)) {
@@ -936,12 +925,7 @@ const LevelManager = {
                 const charAtPos = mapGrid[tileY][tileX];
                 const blocoInfo = this.currentLevelData.blocos.find(b => b.char === charAtPos);
                 if (blocoInfo && (blocoInfo.categoria === 'solid' || blocoInfo.categoria === 'void')) {
-                    const tileBounds = {
-                        x: tileX * this.renderTileSize,
-                        y: tileY * this.renderTileSize,
-                        width: this.renderTileSize,
-                        height: this.renderTileSize
-                    };
+                    const tileBounds = this.getTileBounds(tileX, tileY);
                     if (this.isAABBCollision(bounds, tileBounds)) {
                         isInsideLethalTile = true;
                         break;

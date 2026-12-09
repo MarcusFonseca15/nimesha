@@ -602,12 +602,7 @@ class Enemy {
                     continue;
                 }
 
-                const tileBounds = {
-                    x: tileX * LevelManager.renderTileSize,
-                    y: tileY * LevelManager.renderTileSize,
-                    width: LevelManager.renderTileSize,
-                    height: LevelManager.renderTileSize
-                };
+                const tileBounds = LevelManager.getTileBounds(tileX, tileY);
 
                 if (LevelManager.isAABBCollision(bounds, tileBounds)) {
                     LevelManager.setTileAt(tileX, tileY, floorInfo.char, isDreamWorld);

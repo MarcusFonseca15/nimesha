@@ -183,10 +183,7 @@ function draw() {
         ctx.fillText('PAUSADO', canvas.width / 2, canvas.height / 2);
         ctx.font = '16px sans-serif';
         ctx.fillText('Pressione P para continuar', canvas.width / 2, canvas.height / 2 + 40);
-    } else if (gameState === GAME_STATE.PLAYING) {
-        ctx.textAlign = 'left';
-        ctx.font = '16px sans-serif';
-    }
+    } 
 
     //FADE: tela preta aparece e depois some
     if (gameState === GAME_STATE.FADING) {
