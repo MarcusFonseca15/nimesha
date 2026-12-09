@@ -1,6 +1,11 @@
 # NIMESHA
 
 ![Menu](assets/imgs_readme/menu.png)
+<p align="center">
+  <a href="https://github.io" target="_blank">
+    <img src="https://dabuttonfactory.com" alt="Jogar Agora" />
+  </a>
+</p>
 
 **Integrantes:** Marcus Fonsêca e Gustavo Oliveira
 
