@@ -563,35 +563,10 @@ const LevelManager = {
 
     setInteractiveTargetState(target, isActive) {
         const levelData = this.currentLevelData;
-        if (!target || target.tipo !== 'gate' || target.glifo !== 'gate' ||
-            target.glifoAtivado !== 'open_gate' || !Array.isArray(target.dimensoes) ||
-            !Array.isArray(target.tiles) || target.dimensoes.length === 0 || target.tiles.length === 0) {
-            console.error('Alavancas e placas só podem ativar gates comuns.');
-            return false;
-        }
+        if (!target) return false;
 
         const targetGlyph = isActive ? target.glifoAtivado : target.glifo;
         const targetBlock = levelData.blocos.find(block => block.glifo === targetGlyph);
-        if (!targetBlock || typeof targetBlock.char !== 'string') {
-            console.error(`Não existe bloco para o glifo "${targetGlyph}".`);
-            return false;
-        }
-
-        const hasValidTarget = target.dimensoes.every(targetDimension =>
-            (targetDimension === 'A' || targetDimension === 'B') &&
-            target.tiles.every(tile => {
-                const grid = targetDimension === 'B' ? levelData.dimensaoB : levelData.dimensaoA;
-                return tile && Number.isInteger(tile.x) && Number.isInteger(tile.y) &&
-                    tile.x >= 0 && tile.x < levelData.largura &&
-                    tile.y >= 0 && tile.y < levelData.altura &&
-                    Array.isArray(grid) && typeof grid[tile.y] === 'string' &&
-                    tile.x < grid[tile.y].length;
-            })
-        );
-        if (!hasValidTarget) {
-            console.error(`Alvo interativo "${target.uid}" tem coordenadas ou dimensões inválidas.`);
-            return false;
-        }
 
         for (const targetDimension of target.dimensoes) {
             for (const tile of target.tiles) {
@@ -606,48 +581,25 @@ const LevelManager = {
 
     activateInteractiveTarget(sourceType, tileX, tileY, isDreamWorld) {
         const levelData = this.currentLevelData;
-        const interactiveObjects = levelData && levelData.objetosInterativos;
+        const interactiveObjects = levelData.objetosInterativos;
         const dimension = isDreamWorld ? 'B' : 'A';
         const leverKey = `${dimension}:${tileX},${tileY}`;
-
-        if (!Array.isArray(interactiveObjects)) {
-            console.error('Não encontrou objeto interativo nessa fase');
-            return false;
-        }
 
         const source = interactiveObjects.find(object =>
             object.tipo === sourceType &&
             object.x === tileX &&
             object.y === tileY &&
-            Array.isArray(object.dimensoes) &&
             object.dimensoes.includes(dimension)
         );
-        if (!source || typeof source.alvo !== 'string') {
-            console.error(`Interactive object ${sourceType} at ${dimension} (${tileX}, ${tileY}) nao tem UID.`);
-            return false;
-        }
+        if (!source) return false;
 
         const target = interactiveObjects.find(object => object.uid === source.alvo);
-        if (!target || target.tipo !== 'gate' || target.glifo !== 'gate' ||
-            target.glifoAtivado !== 'open_gate') {
-            console.error(`Alavancas não podem ativar o alvo "${source.alvo}".`);
-            return false;
-        }
+        if (!target) return false;
 
         const activeBlock = levelData.blocos.find(block => block.glifo === target.glifoAtivado);
-        const targetTile = target.tiles && target.tiles[0];
+        const targetTile = target.tiles[0];
         const targetGrid = isDreamWorld ? levelData.dimensaoB : levelData.dimensaoA;
-        if (!activeBlock || typeof activeBlock.char !== 'string' ||
-            !targetTile || !Number.isInteger(targetTile.x) || !Number.isInteger(targetTile.y) ||
-            !Array.isArray(targetGrid) || typeof targetGrid[targetTile.y] !== 'string' ||
-            targetTile.x < 0 || targetTile.x >= targetGrid[targetTile.y].length) {
-            console.error(`Alvo interativo "${target.uid}" tem coordenadas inválidas.`);
-            return false;
-        }
-
-        const shouldActivate = targetGrid[targetTile.y][targetTile.x] === activeBlock.char
-            ? false
-            : true;
+        const shouldActivate = targetGrid[targetTile.y][targetTile.x] !== activeBlock.char;
         if (!this.setInteractiveTargetState(target, shouldActivate)) return false;
         if (shouldActivate) {
             this.activatedLeverTargets.add(target.uid);
@@ -661,28 +613,15 @@ const LevelManager = {
 
     updatePressurePlateTargets(entityBounds, isDreamWorld, deltaTime) {
         const interactiveObjects = this.currentLevelData && this.currentLevelData.objetosInterativos;
-        if (!Array.isArray(interactiveObjects)) return;
-
-        if (!Array.isArray(entityBounds)) {
-            console.error('As hitboxes das entidades devem ser fornecidas como uma lista.');
-            return;
-        }
-        if (!Number.isFinite(deltaTime) || deltaTime < 0) {
-            console.error('O deltaTime das placas de pressão deve ser um número não negativo.');
-            return;
-        }
+        if (!interactiveObjects) return;
 
         const dimension = isDreamWorld ? 'B' : 'A';
         const pressedPlates = new Set();
         const platesByUid = new Map();
         for (const source of interactiveObjects) {
             if (source.tipo !== 'plate') continue;
-            if (typeof source.uid !== 'string' || source.uid.length === 0) {
-                console.error('Cada placa de pressão precisa de um UID.');
-                continue;
-            }
             platesByUid.set(source.uid, source);
-            if (!Array.isArray(source.dimensoes) || !source.dimensoes.includes(dimension)) continue;
+            if (!source.dimensoes.includes(dimension)) continue;
 
             const plateBounds = {
                 x: source.x * this.renderTileSize,
@@ -706,14 +645,7 @@ const LevelManager = {
             if (pressedPlates.has(plateUid)) continue;
 
             const source = platesByUid.get(plateUid);
-            if (!source) {
-                console.error(`Placa de pressão "${plateUid}" não encontrada.`);
-                continue;
-            }
-            if (!Number.isFinite(source.release_time) || source.release_time < 0) {
-                console.error(`A placa "${plateUid}" precisa de um release_time não negativo.`);
-                continue;
-            }
+            if (!source) continue;
 
             let remainingTime = this.pressurePlateReleaseTimers.get(plateUid);
             if (remainingTime === undefined) {
@@ -733,9 +665,7 @@ const LevelManager = {
         const pressedTargets = new Set();
         for (const plateUid of this.activePressurePlates) {
             const source = platesByUid.get(plateUid);
-            if (source && typeof source.alvo === 'string') {
-                pressedTargets.add(source.alvo);
-            }
+            if (source) pressedTargets.add(source.alvo);
         }
 
         const targetsToUpdate = new Set([
