@@ -1,6 +1,11 @@
 # NIMESHA
 
 ![Menu](assets/imgs_readme/menu.png)
+<p align="center">
+  <a href="https://marcusfonseca15.github.io/nimesha/" target="_blank">
+    <img src="https://img.shields.io/badge/%E2%96%B6%20JOGAR%20AGORA-155dfc" />
+  </a>
+</p>
 
 **Integrantes:** Marcus Fonsêca e Gustavo Oliveira
 
