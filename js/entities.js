@@ -88,11 +88,40 @@ function drawParticles(ctx) {
     ctx.restore();
 }
 
-class Player {
-    constructor(x, y, size = 45, speed = 230) {
+class Entity {
+    constructor(x, y, size, maxHp) {
         this.x = x;
         this.y = y;
         this.size = size;
+        this.hp = maxHp;
+        this.maxHp = maxHp;
+        this.flashTimer = 0;
+    }
+
+    getBoundingBox(targetX = this.x, targetY = this.y) {
+        const width = this.size * 0.6;
+        const height = this.size * 0.3;
+
+        return {
+            x: targetX + (this.size - width) / 2,
+            y: targetY + this.size - height,
+            width,
+            height
+        };
+    }
+
+    takeDamage(amount) {
+        this.hp = Math.max(0, this.hp - amount);
+    }
+
+    updateFlashTimer(deltaTime) {
+        this.flashTimer = Math.max(0, this.flashTimer - deltaTime);
+    }
+}
+
+class Player extends Entity {
+    constructor(x, y, size = 45, speed = 230) {
+        super(x, y, size, 5);
         this.speed = speed;
         this.image = null;
         this.direction = { x: 1, y: 0 }; //facing
@@ -100,11 +129,8 @@ class Player {
         this.animationFrame = 0;
         this.animationTimer = 0;
 
-        this.hp = 5;
-        this.maxHp = 5;
         this.crystalCount = 0;
         this.hitCooldownTimer = 0; //1min
-        this.flashTimer = 0; //flash branco qnd toma dano
         this.regeneraTimer = 0; //1min
         this.isDead = false;
         this.dimensionSwitchCooldownTimer = 0;
@@ -180,23 +206,10 @@ class Player {
             Math.abs(angleDifference) <= SWORD_SWING;
     }
 
-    getBoundingBox(targetX, targetY){
-        //caixa de colisao reduzida manualmente
-        const width = this.size * 0.6;
-        const height = this.size * 0.3;
-
-        return {
-            x: targetX + (this.size - width) / 2,
-            y: targetY + this.size - height,
-            width,
-            height
-        };
-    }
-
     takeDamage(amount){
         if (this.isDead) return;
         if (this.hitCooldownTimer <=0){
-            this.hp = Math.max(0, this.hp - amount);
+            super.takeDamage(amount);
             //acabou a vida
             if (this.hp <= 0) {
                 this.die();
@@ -284,9 +297,7 @@ class Player {
             this.dimensionSwitchCooldownTimer -= deltaTime;
         }
 
-        if (this.flashTimer > 0) {
-            this.flashTimer -= deltaTime;
-        }
+        this.updateFlashTimer(deltaTime);
 
         //ESPADA: gira no golpe e depois volta devagar pro mouse
         if (this.attackTimer > 0) {
@@ -414,21 +425,8 @@ class Player {
 } //End de Player ----------------
 
 
-class Enemy {
+class Enemy extends Entity {
     constructor(patrolStart, patrolEnd, dimension = 'yellow', type='stalker', options = {}) {
-        this.patrolStart = { x: patrolStart.x, y: patrolStart.y };
-        this.patrolEnd = { x: patrolEnd.x, y: patrolEnd.y };
-        this.patrolTarget = this.patrolEnd; //alterna entre start e end
-        this.x = this.patrolStart.x;
-        this.y = this.patrolStart.y;
-        this.size = options.size || 35;
-        
-        //define se ele é monoDim.(amarelo/azul) ou duoDim.
-        this.dimension = dimension;
-        this.type = type; //stalker ou charger
-
-        //========================================================================
-        //========================================================================
         const statsByType = {
             stalker: {
                 hp: 3,
@@ -445,8 +443,17 @@ class Enemy {
                 rushSpeedMultiplier: 4
             }
         };
-        const stats = statsByType[this.type] || statsByType.stalker;
-        this.hp = stats.hp;
+        const stats = statsByType[type] || statsByType.stalker;
+        super(patrolStart.x, patrolStart.y, options.size || 35, stats.hp);
+
+        this.patrolStart = { x: patrolStart.x, y: patrolStart.y };
+        this.patrolEnd = { x: patrolEnd.x, y: patrolEnd.y };
+        this.patrolTarget = this.patrolEnd; //alterna entre start e end
+
+        //define se ele é monoDim.(amarelo/azul) ou duoDim.
+        this.dimension = dimension;
+        this.type = type; //stalker ou charger
+
         this.atk = stats.atk;
         this.speed = stats.speed;
         this.patrolSpeedMultiplier = stats.patrolSpeedMultiplier;
@@ -466,7 +473,6 @@ class Enemy {
         this.stunnedTimer = 0;
 
         this.isAlive = true;
-        this.flashTimer = 0;
         this.playerContactTimer = 0;
         this.isTouchingPlayer = false;
         this.spikeDamageTimer = 0;
@@ -482,7 +488,7 @@ class Enemy {
     takeDamage(amount, dirX = 0, dirY = 0){
         if (!this.isAlive || this.isDying) return;
 
-        this.hp -= amount;
+        super.takeDamage(amount);
         this.flashTimer = 0.15;
         camera.shakeTimer = 0.1; //shake mais curto que o do player
 
@@ -501,12 +507,7 @@ class Enemy {
     checkPlayerCollision(player, deltaTime) {
         if (!this.isAlive) return;
 
-        const enemyBounds = {
-            x: this.x,
-            y: this.y,
-            width: this.size,
-            height: this.size
-        };
+        const enemyBounds = this.getBoundingBox();
         const playerBounds = player.getBoundingBox(player.x, player.y);
 
         if (!LevelManager.isAABBCollision(enemyBounds, playerBounds)) {
@@ -533,12 +534,7 @@ class Enemy {
     updateSpikeDamage(deltaTime, isDreamWorld) {
         if (this.isDying) return;
 
-        const enemyBounds = {
-            x: this.x,
-            y: this.y,
-            width: this.size,
-            height: this.size
-        };
+        const enemyBounds = this.getBoundingBox();
         if (!LevelManager.checkAutoTriggers(enemyBounds, isDreamWorld, this)) {
             this.spikeDamageTimer = 0;
             return;
@@ -552,28 +548,18 @@ class Enemy {
     }
 
     moveWithCollision(deltaX, deltaY, isDreamWorld, onCollision) {
-        const boundsX = {
-            x: this.x + deltaX,
-            y: this.y,
-            width: this.size,
-            height: this.size
-        };
+        const boundsX = this.getBoundingBox(this.x + deltaX, this.y);
         const canMoveX = !LevelManager.checkMapCollision(boundsX, isDreamWorld);
         if (canMoveX) {
-            this.x = boundsX.x;
+            this.x += deltaX;
         } else if (onCollision) {
             onCollision(boundsX);
         }
 
-        const boundsY = {
-            x: this.x,
-            y: this.y + deltaY,
-            width: this.size,
-            height: this.size
-        };
+        const boundsY = this.getBoundingBox(this.x, this.y + deltaY);
         const canMoveY = !LevelManager.checkMapCollision(boundsY, isDreamWorld);
         if (canMoveY) {
-            this.y = boundsY.y;
+            this.y += deltaY;
         } else if (onCollision) {
             onCollision(boundsY);
         }
@@ -607,9 +593,7 @@ class Enemy {
     update(deltaTime, player, isDreamWorld, ctx) {
         if (!this.isAlive) return;
 
-        if (this.flashTimer > 0) {
-            this.flashTimer = Math.max(0, this.flashTimer - deltaTime);
-        }
+        this.updateFlashTimer(deltaTime);
 
         // Checa se o inimigo deve atuar na dimensão atual
         const currentDimension = isDreamWorld ? 'blue' : 'yellow';

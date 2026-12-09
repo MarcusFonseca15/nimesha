@@ -199,7 +199,7 @@ const LevelManager = {
     isLoaded: false,
 
     /////////
-    debug: true,
+    debug: false, //desenhar contorno dos tiles colididos
     debugTiles: [],//tiles testados no frame atual
 
     world:{width: 0, height: 0},
