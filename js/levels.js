@@ -178,7 +178,7 @@ const INTERACT_SYMBOLS = ['lever', 'sword'];
 const LevelManager = {
     currentLevelData: null,
     currentLevelIndex: 1,
-    totalLevels: 4,
+    totalLevels: 3,
     totalGems: 0,
     renderTileSize: 48, //16px * 3 = 48px na tela
     activatedLeverTargets: new Set(),
