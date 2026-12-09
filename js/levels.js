@@ -419,6 +419,20 @@ const LevelManager = {
         };
     },
 
+    //identificar tiles próximos da hitbox (colisao e interaçao)
+    forEachTileInBounds(bounds, callback) {
+        const startTileX = Math.floor(bounds.x / this.renderTileSize);
+        const endTileX = Math.floor((bounds.x + bounds.width - 1) / this.renderTileSize);
+        const startTileY = Math.floor(bounds.y / this.renderTileSize);
+        const endTileY = Math.floor((bounds.y + bounds.height - 1) / this.renderTileSize);
+
+        for (let tileY = startTileY; tileY <= endTileY; tileY++) {
+            for (let tileX = startTileX; tileX <= endTileX; tileX++) {
+                if (callback(tileX, tileY) === false) return;
+            }
+        }
+    },
+
     //OBJETOS GATILHO DE COLISÃO AUTOMÁTICA
     checkAutoTriggers(entityBounds, isDreamWorld, entity = player){
         if(!this.currentLevelData) return;
@@ -428,37 +442,31 @@ const LevelManager = {
         let isInsideSpikes = false;
         let isInsideOpenFinalGate = false;
 
-        const startTileX = Math.floor(entityBounds.x / this.renderTileSize);
-        const endTileX = Math.floor((entityBounds.x + entityBounds.width - 1) / this.renderTileSize);
-        const startTileY = Math.floor(entityBounds.y / this.renderTileSize);
-        const endTileY = Math.floor((entityBounds.y + entityBounds.height - 1) / this.renderTileSize);
-
-        for (let tileY = startTileY; tileY <= endTileY; tileY++) {
-            for (let tileX = startTileX; tileX <= endTileX; tileX++) {
-                if (tileX < 0 || tileX >= this.currentLevelData.largura || tileY < 0 || tileY >= this.currentLevelData.altura) {
-                    continue;
-                }
+        this.forEachTileInBounds(entityBounds, (tileX, tileY) => {
+            if (tileX < 0 || tileX >= this.currentLevelData.largura ||
+                tileY < 0 || tileY >= this.currentLevelData.altura) {
+                return;
+            }
             const charAtPos = mapGrid[tileY][tileX];
-                const blocoInfo = this.currentLevelData.blocos.find(b => b.char === charAtPos);
+            const blocoInfo = this.currentLevelData.blocos.find(b => b.char === charAtPos);
 
-                if (blocoInfo && AUTOMATIC_SYMBOLS.includes(blocoInfo.glifo)) {
-                    const tileBounds = this.getTileBounds(tileX, tileY);
+            if (blocoInfo && AUTOMATIC_SYMBOLS.includes(blocoInfo.glifo)) {
+                const tileBounds = this.getTileBounds(tileX, tileY);
 
-                    if (this.isAABBCollision(entityBounds, tileBounds)) {
-                        if (!isPlayer) {
-                            if (blocoInfo.glifo === 'spikes') isInsideSpikes = true;
-                            continue;
-                        }
-
-                        //passar pelo portao final passa fase
-                        if (blocoInfo.glifo === 'open_final_gate') {
-                            isInsideOpenFinalGate = true;
-                        }
-                        this.objectEffect(blocoInfo.glifo, tileX, tileY, isDreamWorld);
+                if (this.isAABBCollision(entityBounds, tileBounds)) {
+                    if (!isPlayer) {
+                        if (blocoInfo.glifo === 'spikes') isInsideSpikes = true;
+                        return;
                     }
+
+                    //passar pelo portao final passa fase
+                    if (blocoInfo.glifo === 'open_final_gate') {
+                        isInsideOpenFinalGate = true;
+                    }
+                    this.objectEffect(blocoInfo.glifo, tileX, tileY, isDreamWorld);
                 }
             }
-        }
+        });
 
         if (isPlayer && !isInsideOpenFinalGate) this.levelTransitionPending = false;
         return isInsideSpikes;
@@ -480,34 +488,30 @@ const LevelManager = {
             height: playerBounds.height + range * 2
         };
 
-        const startTileX = Math.floor(interactBounds.x / this.renderTileSize);
-        const endTileX = Math.floor((interactBounds.x + interactBounds.width - 1) / this.renderTileSize);
-        const startTileY = Math.floor(interactBounds.y / this.renderTileSize);
-        const endTileY = Math.floor((interactBounds.y + interactBounds.height - 1) / this.renderTileSize);
+        let interacted = false;
+        this.forEachTileInBounds(interactBounds, (tileX, tileY) => {
+            if (tileX < 0 || tileX >= this.currentLevelData.largura ||
+                tileY < 0 || tileY >= this.currentLevelData.altura) {
+                return;
+            }
 
-        for (let tileY = startTileY; tileY <= endTileY; tileY++) {
-            for (let tileX = startTileX; tileX <= endTileX; tileX++) {
-                if (tileX < 0 || tileX >= this.currentLevelData.largura || tileY < 0 || tileY >= this.currentLevelData.altura) {
-                    continue;
-                }
+            const charAtPos = mapGrid[tileY][tileX];
+            const blocoInfo = this.currentLevelData.blocos.find(b => b.char === charAtPos);
 
-                const charAtPos = mapGrid[tileY][tileX];
-                const blocoInfo = this.currentLevelData.blocos.find(b => b.char === charAtPos);
+            if (blocoInfo && INTERACT_SYMBOLS.includes(blocoInfo.glifo)) {
+                const tileBounds = this.getTileBounds(tileX, tileY);
 
-                if (blocoInfo && INTERACT_SYMBOLS.includes(blocoInfo.glifo)) {
-                    const tileBounds = this.getTileBounds(tileX, tileY);
-
-                    if (this.isAABBCollision(interactBounds, tileBounds)) {
-                        if (!onlyCheck) {
-                            this.objectEffect(blocoInfo.glifo, tileX, tileY, isDreamWorld);
-                        }
-                        return true; //Interagiu com sucesso
+                if (this.isAABBCollision(interactBounds, tileBounds)) {
+                    if (!onlyCheck) {
+                        this.objectEffect(blocoInfo.glifo, tileX, tileY, isDreamWorld);
                     }
+                    interacted = true;
+                    return false;
                 }
             }
-        }
+        });
 
-        return false;
+        return interacted;
     },
 
     getNearbyGateHint(playerBounds, isDreamWorld) {
@@ -521,34 +525,31 @@ const LevelManager = {
             width: playerBounds.width + range * 2,
             height: playerBounds.height + range * 2
         };
-        const startTileX = Math.floor(interactBounds.x / this.renderTileSize);
-        const endTileX = Math.floor((interactBounds.x + interactBounds.width - 1) / this.renderTileSize);
-        const startTileY = Math.floor(interactBounds.y / this.renderTileSize);
-        const endTileY = Math.floor((interactBounds.y + interactBounds.height - 1) / this.renderTileSize);
         let isNearGate = false;
+        let finalGateHint = null;
 
-        for (let tileY = startTileY; tileY <= endTileY; tileY++) {
-            for (let tileX = startTileX; tileX <= endTileX; tileX++) {
-                if (tileX < 0 || tileX >= this.currentLevelData.largura ||
-                    tileY < 0 || tileY >= this.currentLevelData.altura) {
-                    continue;
-                }
-
-                const block = this.currentLevelData.blocos.find(
-                    item => item.char === mapGrid[tileY][tileX]
-                );
-                if (!block || (block.glifo !== 'gate' && block.glifo !== 'final_gate')) continue;
-
-                const tileBounds = this.getTileBounds(tileX, tileY);
-                if (!this.isAABBCollision(interactBounds, tileBounds)) continue;
-
-                if (block.glifo === 'final_gate') {
-                    return ['Colete todas as gemas', 'para abrir o portão'];
-                }
-                isNearGate = true;
+        this.forEachTileInBounds(interactBounds, (tileX, tileY) => {
+            if (tileX < 0 || tileX >= this.currentLevelData.largura ||
+                tileY < 0 || tileY >= this.currentLevelData.altura) {
+                return;
             }
-        }
 
+            const block = this.currentLevelData.blocos.find(
+                item => item.char === mapGrid[tileY][tileX]
+            );
+            if (!block || (block.glifo !== 'gate' && block.glifo !== 'final_gate')) return;
+
+            const tileBounds = this.getTileBounds(tileX, tileY);
+            if (!this.isAABBCollision(interactBounds, tileBounds)) return;
+
+            if (block.glifo === 'final_gate') {
+                finalGateHint = ['Colete todas as gemas', 'para abrir o portão'];
+                return false;
+            }
+            isNearGate = true;
+        });
+
+        if (finalGateHint) return finalGateHint;
         return isNearGate ? ['Encontre a alavanca', 'para abrir o portão'] : null;
     },
 
@@ -805,39 +806,33 @@ const LevelManager = {
 
         const mapGrid = isDreamWorld ? this.currentLevelData.dimensaoB : this.currentLevelData.dimensaoA;
 
-        const startTileX = Math.floor(bounds.x / this.renderTileSize);
-        const endTileX = Math.floor((bounds.x + bounds.width - 1) / this.renderTileSize);
-        const startTileY = Math.floor(bounds.y / this.renderTileSize);
-        const endTileY = Math.floor((bounds.y + bounds.height - 1) / this.renderTileSize);
-
         let hasCollision = false;
 
-        for (let tileY = startTileY; tileY <= endTileY; tileY++){
-            for(let tileX = startTileX; tileX <= endTileX; tileX++){
-                if (tileX < 0 || tileX >= this.currentLevelData.largura || tileY < 0 || tileY >= this.currentLevelData.altura) {
-                    hasCollision = true;
-                    continue;
-                }
-
-                const charAtPos = mapGrid[tileY][tileX];
-                const blocoInfo = this.currentLevelData.blocos.find(b => b.char === charAtPos);
-
-                const isSolid = blocoInfo && (
-                    blocoInfo.categoria === 'solid' || blocoInfo.categoria === 'void'
-                );
-
-                const tileBounds = this.getTileBounds(tileX, tileY);
-
-                // (debug) caixa no tile sólido que colide com a AABB
-                if (this.debug && isSolid && this.isAABBCollision(bounds, tileBounds)) {
-                    this.debugTiles.push(tileBounds);
-                }
-
-                if (isSolid && this.isAABBCollision(bounds, tileBounds)){
-                    hasCollision = true;
-                }
+        this.forEachTileInBounds(bounds, (tileX, tileY) => {
+            if (tileX < 0 || tileX >= this.currentLevelData.largura ||
+                tileY < 0 || tileY >= this.currentLevelData.altura) {
+                hasCollision = true;
+                return;
             }
-        }
+
+            const charAtPos = mapGrid[tileY][tileX];
+            const blocoInfo = this.currentLevelData.blocos.find(b => b.char === charAtPos);
+
+            const isSolid = blocoInfo && (
+                blocoInfo.categoria === 'solid' || blocoInfo.categoria === 'void'
+            );
+
+            const tileBounds = this.getTileBounds(tileX, tileY);
+
+            // (debug) caixa no tile sólido que colide com a AABB
+            if (this.debug && isSolid && this.isAABBCollision(bounds, tileBounds)) {
+                this.debugTiles.push(tileBounds);
+            }
+
+            if (isSolid && this.isAABBCollision(bounds, tileBounds)){
+                hasCollision = true;
+            }
+        });
 
         return hasCollision;
     },
@@ -908,31 +903,25 @@ const LevelManager = {
             ? entity.getBoundingBox(entity.x, entity.y)
             : { x: entity.x, y: entity.y, width: entity.size, height: entity.size };
         const mapGrid = isDreamWorld ? this.currentLevelData.dimensaoB : this.currentLevelData.dimensaoA;
-        const startTileX = Math.floor(bounds.x / this.renderTileSize);
-        const endTileX = Math.floor((bounds.x + bounds.width - 1) / this.renderTileSize);
-        const startTileY = Math.floor(bounds.y / this.renderTileSize);
-        const endTileY = Math.floor((bounds.y + bounds.height - 1) / this.renderTileSize);
         let isInsideLethalTile = false;
         const isPlayer = entity instanceof Player;
 
-        for (let tileY = startTileY; tileY <= endTileY && !isInsideLethalTile; tileY++) {
-            for (let tileX = startTileX; tileX <= endTileX; tileX++) {
-                if (tileX < 0 || tileX >= this.currentLevelData.largura ||
-                    tileY < 0 || tileY >= this.currentLevelData.altura) {
-                    continue;
-                }
+        this.forEachTileInBounds(bounds, (tileX, tileY) => {
+            if (tileX < 0 || tileX >= this.currentLevelData.largura ||
+                tileY < 0 || tileY >= this.currentLevelData.altura) {
+                return;
+            }
 
-                const charAtPos = mapGrid[tileY][tileX];
-                const blocoInfo = this.currentLevelData.blocos.find(b => b.char === charAtPos);
-                if (blocoInfo && (blocoInfo.categoria === 'solid' || blocoInfo.categoria === 'void')) {
-                    const tileBounds = this.getTileBounds(tileX, tileY);
-                    if (this.isAABBCollision(bounds, tileBounds)) {
-                        isInsideLethalTile = true;
-                        break;
-                    }
+            const charAtPos = mapGrid[tileY][tileX];
+            const blocoInfo = this.currentLevelData.blocos.find(b => b.char === charAtPos);
+            if (blocoInfo && (blocoInfo.categoria === 'solid' || blocoInfo.categoria === 'void')) {
+                const tileBounds = this.getTileBounds(tileX, tileY);
+                if (this.isAABBCollision(bounds, tileBounds)) {
+                    isInsideLethalTile = true;
+                    return false;
                 }
             }
-        }
+        });
 
         if (!isInsideLethalTile) return;
 

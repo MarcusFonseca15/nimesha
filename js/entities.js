@@ -586,30 +586,22 @@ class Enemy {
         const mapGrid = isDreamWorld ? levelData.dimensaoB : levelData.dimensaoA;
         const floorInfo = levelData.blocos.find(block => block.categoria === 'floor');
 
-        const startTileX = Math.floor(bounds.x / LevelManager.renderTileSize);
-        const endTileX = Math.floor((bounds.x + bounds.width - 1) / LevelManager.renderTileSize);
-        const startTileY = Math.floor(bounds.y / LevelManager.renderTileSize);
-        const endTileY = Math.floor((bounds.y + bounds.height - 1) / LevelManager.renderTileSize);
-
-        for (let tileY = startTileY; tileY <= endTileY; tileY++) {
-            for (let tileX = startTileX; tileX <= endTileX; tileX++) {
-                if (tileX < 0 || tileX >= levelData.largura || tileY < 0 || tileY >= levelData.altura) {
-                    continue;
-                }
-
-                const block = levelData.blocos.find(item => item.char === mapGrid[tileY][tileX]);
-                if (!block || block.glifo !== 'crack') {
-                    continue;
-                }
-
-                const tileBounds = LevelManager.getTileBounds(tileX, tileY);
-
-                if (LevelManager.isAABBCollision(bounds, tileBounds)) {
-                    LevelManager.setTileAt(tileX, tileY, floorInfo.char, isDreamWorld);
-                    SoundManager.sfx('wall_break')
-                }
+        LevelManager.forEachTileInBounds(bounds, (tileX, tileY) => {
+            if (tileX < 0 || tileX >= levelData.largura ||
+                tileY < 0 || tileY >= levelData.altura) {
+                return;
             }
-        }
+
+            const block = levelData.blocos.find(item => item.char === mapGrid[tileY][tileX]);
+            if (!block || block.glifo !== 'crack') return;
+
+            const tileBounds = LevelManager.getTileBounds(tileX, tileY);
+
+            if (LevelManager.isAABBCollision(bounds, tileBounds)) {
+                LevelManager.setTileAt(tileX, tileY, floorInfo.char, isDreamWorld);
+                SoundManager.sfx('wall_break')
+            }
+        });
     }
 
     update(deltaTime, player, isDreamWorld, ctx) {
