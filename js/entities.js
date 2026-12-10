@@ -14,6 +14,34 @@ const SLASH_FRAME_COUNT = 4;
 const chargerWarningImage = new Image();
 chargerWarningImage.src = 'assets/ui/warning.png';
 
+//SPRITES DOS INIMIGOS ----------------
+//a 1ª linha da sheet é o titulo, depois vem uma linha por direção (baixo, direita, cima, esquerda)
+//cada animação ocupa 4 frames de 16x16
+function loadEnemySheet(src) {
+    const img = new Image();
+    img.src = src;
+    return img;
+}
+
+//anims = em qual bloco de 4 frames ta cada animação
+const ENEMY_SPRITES = {
+    charger: {
+        image: loadEnemySheet('assets/charger-sheet.png'),
+        anims: { idle: 0, walk: 1, atk: 2, hit: 3, death: 4 }
+    },
+    //no stalker o hit é o 1º frame da morte
+    stalker: {
+        image: loadEnemySheet('assets/stalker-sheet.png'),
+        anims: { idle: 0, walk: 1, atk: 2, hit: 3, death: 3 }
+    }
+};
+
+const ENEMY_FRAME_SIZE = 16;
+const ENEMY_FRAME_COUNT = 4;
+const ENEMY_DRAW_SIZE = 48;      //16px x3, igual os tiles
+const ENEMY_DEATH_TIME = 0.48;   //duração da animação de morte
+const STALKER_ATTACK_TIME = 0.4; //duração da mordida
+
 //PARTICULAS ----------------
 //particle.png é uma bolinha branca de 8px no meio de um sprite 32x32
 const particleImage = new Image();
@@ -482,6 +510,23 @@ class Enemy extends Entity {
 
         //vida zerou: fica branco durante o knockback e depois explode
         this.isDying = false;
+
+        //animação
+        this.animTimer = 0;
+        this.deathTimer = 0;
+        this.attackAnimTimer = 0;
+        this.isMoving = false;
+        this.facingRow = 0; //linha da sheet: 0 baixo, 1 direita, 2 cima, 3 esquerda
+    }
+
+    //vira o sprite pro lado em que ele ta indo
+    setFacing(dirX, dirY) {
+        if (dirX === 0 && dirY === 0) return;
+        if (Math.abs(dirX) > Math.abs(dirY)) {
+            this.facingRow = dirX > 0 ? 1 : 3;
+        } else {
+            this.facingRow = dirY > 0 ? 0 : 2;
+        }
     }
 
     //dirX/dirY = pra onde ele é empurrado
@@ -520,6 +565,7 @@ class Enemy extends Entity {
             this.isTouchingPlayer = true;
             this.playerContactTimer = 0;
             player.takeDamage(this.atk);
+            this.attackAnimTimer = STALKER_ATTACK_TIME;
             return;
         }
 
@@ -527,6 +573,7 @@ class Enemy extends Entity {
         if (this.playerContactTimer >= 1) {
             this.playerContactTimer %= 1;
             player.takeDamage(this.atk);
+            this.attackAnimTimer = STALKER_ATTACK_TIME;
         }
 
     }
@@ -602,6 +649,9 @@ class Enemy extends Entity {
         // Pausa a IA e o movimento enquanto a dimensão do inimigo está inativa
         if (!isActiveInDimension) return;
 
+        this.animTimer += deltaTime;
+        this.attackAnimTimer = Math.max(0, this.attackAnimTimer - deltaTime);
+
         this.updateSpikeDamage(deltaTime, isDreamWorld);
 
         //no knockback ele so é empurrado, nao anda nem ataca
@@ -616,6 +666,12 @@ class Enemy extends Entity {
 
         //acabou o knockback e ta morrendo, entao explode
         if (this.isDying) {
+            //antes de explodir toca a animação de morte
+            if (ENEMY_SPRITES[this.type] && this.deathTimer < ENEMY_DEATH_TIME) {
+                this.deathTimer += deltaTime;
+                return;
+            }
+
             spawnExplosion(this.x + this.size / 2, this.y + this.size / 2);
             this.isAlive = false;
             return;
@@ -631,6 +687,9 @@ class Enemy extends Entity {
 
         //MOVIMENTO
         if (this.type === 'stalker') {
+            const startX = this.x;
+            const startY = this.y;
+
             //ESTADOS
             if (distToPlayer <= this.detectionRadius) {
                 // Player entrou no raio -> Perseguir
@@ -706,6 +765,12 @@ class Enemy extends Entity {
                 }
             }
 
+            //olha pra onde andou; se nao saiu do lugar fica no idle
+            const movedX = this.x - startX;
+            const movedY = this.y - startY;
+            this.isMoving = movedX !== 0 || movedY !== 0;
+            this.setFacing(movedX, movedY);
+
         } else if (this.type === 'charger') {
             switch (this.state) {
                 case 'patrolling': {
@@ -719,8 +784,11 @@ class Enemy extends Entity {
                                 y: (playerCenterY - enemyCenterY) / distToPlayer
                             };
                         };
+                        this.setFacing(this.rushDir.x, this.rushDir.y); //vira pro player
                         break;
                     }
+
+                    this.setFacing(this.moveDir.x, this.moveDir.y);
 
                     //Anda na direçaoa tual (hor ou ver)
                     const stepX = this.moveDir.x * this.speed * this.patrolSpeedMultiplier * deltaTime;
@@ -810,16 +878,26 @@ class Enemy extends Entity {
         //-----------------------------------------------------
 
         //DESENHO DO INIMIGO
+        const sprite = ENEMY_SPRITES[this.type];
+        const hasSprite = sprite && imageLoaded(sprite.image);
+        const isKnockedBack = Math.hypot(this.knockbackX, this.knockbackY) > 50;
+        const isPlayingDeath = this.isDying && !isKnockedBack;
+
         ctx.save();
-        //branco qnd toma hit e o tempo todo se ta morrendo
-        if (this.flashTimer > 0 || this.isDying) {
+        //branco no hit e no voo da morte; a animação de morte em si aparece com as cores normais
+        if (this.flashTimer > 0 || (this.isDying && !(hasSprite && isPlayingDeath))) {
             ctx.filter = 'brightness(0) invert(1)';
         }
-        ctx.fillStyle = this.dimension === 'both'
-            ? '#ff00ff' //DUODIMENSION
-            : (this.dimension === 'yellow' ? '#ff9f43' : '#00d2d3'); // DIMENSAO YELLOW : DREAMWORLD
-            
-        ctx.fillRect(this.x, this.y, this.size, this.size);
+
+        if (hasSprite) {
+            this.drawSprite(ctx, sprite, isKnockedBack, isPlayingDeath);
+        } else {
+            ctx.fillStyle = this.dimension === 'both'
+                ? '#ff00ff' //DUODIMENSION
+                : (this.dimension === 'yellow' ? '#ff9f43' : '#00d2d3'); // DIMENSAO YELLOW : DREAMWORLD
+
+            ctx.fillRect(this.x, this.y, this.size, this.size);
+        }
         ctx.restore();
 
         //sinal Exclamaçao antes do Rush do Charger
@@ -828,18 +906,60 @@ class Enemy extends Entity {
             chargerWarningImage.naturalWidth > 0)
             {
             const indicatorSize = this.size * 0.6;
+            const spriteTop = this.y + this.size - ENEMY_DRAW_SIZE; //o sprite passa da hitbox pra cima
 
             ctx.save();
             ctx.imageSmoothingEnabled = false;
             ctx.drawImage(
                 chargerWarningImage,
                 centerX - indicatorSize / 2,
-                this.y - indicatorSize - 4,
+                Math.min(this.y, spriteTop) - indicatorSize - 4,
                 indicatorSize,
                 indicatorSize
             );
             ctx.restore();
         }
     } // End de draw
+
+    //devolve [animação, frame]
+    getAnimation(isKnockedBack, isPlayingDeath) {
+        //repete a cada frameTime segundos
+        const loop = frameTime => Math.floor(this.animTimer / frameTime) % ENEMY_FRAME_COUNT;
+        //progress de 0 a 1, toca uma vez e para no ultimo frame
+        const once = progress => Math.min(ENEMY_FRAME_COUNT - 1, Math.floor(progress * ENEMY_FRAME_COUNT));
+
+        if (isPlayingDeath) return ['death', once(this.deathTimer / ENEMY_DEATH_TIME)];
+
+        if (this.type === 'charger') {
+            if (isKnockedBack) return ['hit', loop(0.08)];
+            if (this.state === 'lock') return ['atk', once(1 - this.lockTimer)]; //o lock dura 1s
+            if (this.state === 'rush') return ['walk', loop(0.06)];
+            if (this.state === 'patrolling') return ['walk', loop(0.15)];
+            return ['idle', loop(0.2)]; //atordoado
+        }
+
+        if (isKnockedBack) return ['hit', 0];
+        if (this.attackAnimTimer > 0) return ['atk', once(1 - this.attackAnimTimer / STALKER_ATTACK_TIME)];
+        if (this.isMoving) return ['walk', loop(this.state === 'chasing' ? 0.1 : 0.15)];
+        return ['idle', loop(0.2)];
+    }
+
+    drawSprite(ctx, sprite, isKnockedBack, isPlayingDeath) {
+        const [animation, frame] = this.getAnimation(isKnockedBack, isPlayingDeath);
+
+        const sourceX = (sprite.anims[animation] * ENEMY_FRAME_COUNT + frame) * ENEMY_FRAME_SIZE;
+        const sourceY = (this.facingRow + 1) * ENEMY_FRAME_SIZE; //+1 pula a linha do titulo
+
+        //centralizado na hitbox, com o pé embaixo dela
+        const drawX = this.x + this.size / 2 - ENEMY_DRAW_SIZE / 2;
+        const drawY = this.y + this.size - ENEMY_DRAW_SIZE;
+
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(
+            sprite.image,
+            sourceX, sourceY, ENEMY_FRAME_SIZE, ENEMY_FRAME_SIZE,
+            drawX, drawY, ENEMY_DRAW_SIZE, ENEMY_DRAW_SIZE
+        );
+    }
 
 } // End de Enemy ----------------
