@@ -146,6 +146,216 @@
    "cor": "#2ecc71",
    "categoria": "object",
    "glifo": "open_final_gate"
+  },
+  {
+   "char": "1",
+   "nome": "carved_top1",
+   "cor": "#7a4c2c",
+   "categoria": "solid",
+   "glifo": "carved_top1"
+  },
+  {
+   "char": "2",
+   "nome": "carved_top2",
+   "cor": "#7a4c2c",
+   "categoria": "solid",
+   "glifo": "carved_top2"
+  },
+  {
+   "char": "3",
+   "nome": "carved_top3",
+   "cor": "#7a4c2c",
+   "categoria": "solid",
+   "glifo": "carved_top3"
+  },
+  {
+   "char": "4",
+   "nome": "carved_mid1",
+   "cor": "#5a3a22",
+   "categoria": "solid",
+   "glifo": "carved_mid1"
+  },
+  {
+   "char": "5",
+   "nome": "carved_mid2",
+   "cor": "#5a3a22",
+   "categoria": "solid",
+   "glifo": "carved_mid2"
+  },
+  {
+   "char": "6",
+   "nome": "carved_mid3",
+   "cor": "#5a3a22",
+   "categoria": "solid",
+   "glifo": "carved_mid3"
+  },
+  {
+   "char": "a",
+   "nome": "dirt_top_left",
+   "cor": "#dbb50c",
+   "categoria": "floor",
+   "glifo": "dirt_top_left"
+  },
+  {
+   "char": "b",
+   "nome": "dirt_pebbles",
+   "cor": "#dbb50c",
+   "categoria": "floor",
+   "glifo": "dirt_pebbles"
+  },
+  {
+   "char": "e",
+   "nome": "dirt",
+   "cor": "#dbb50c",
+   "categoria": "floor",
+   "glifo": "dirt"
+  },
+  {
+   "char": "&",
+   "nome": "dirt_bottom2",
+   "cor": "#dbb50c",
+   "categoria": "floor",
+   "glifo": "dirt_bottom2"
+  },
+  {
+   "char": "h",
+   "nome": "dirt_left",
+   "cor": "#dbb50c",
+   "categoria": "floor",
+   "glifo": "dirt_left"
+  },
+  {
+   "char": "i",
+   "nome": "dirt_left2",
+   "cor": "#dbb50c",
+   "categoria": "floor",
+   "glifo": "dirt_left2"
+  },
+  {
+   "char": "j",
+   "nome": "dirt_marks",
+   "cor": "#dbb50c",
+   "categoria": "floor",
+   "glifo": "dirt_marks"
+  },
+  {
+   "char": "(",
+   "nome": "dirt_mushrooms",
+   "cor": "#dbb50c",
+   "categoria": "floor",
+   "glifo": "dirt_mushrooms"
+  },
+  {
+   "char": ")",
+   "nome": "dirt_right",
+   "cor": "#dbb50c",
+   "categoria": "floor",
+   "glifo": "dirt_right"
+  },
+  {
+   "char": "s",
+   "nome": "dirt_bottom_right",
+   "cor": "#dbb50c",
+   "categoria": "floor",
+   "glifo": "dirt_bottom_right"
+  },
+  {
+   "char": "f",
+   "nome": "flower_white",
+   "cor": "#dbb50c",
+   "categoria": "floor",
+   "glifo": "flower_white"
+  },
+  {
+   "char": "R",
+   "nome": "flower_white2",
+   "cor": "#dbb50c",
+   "categoria": "floor",
+   "glifo": "flower_white2"
+  },
+  {
+   "char": "u",
+   "nome": "flowers_small",
+   "cor": "#dbb50c",
+   "categoria": "floor",
+   "glifo": "flowers_small"
+  },
+  {
+   "char": "U",
+   "nome": "flowers_small2",
+   "cor": "#dbb50c",
+   "categoria": "floor",
+   "glifo": "flowers_small2"
+  },
+  {
+   "char": "t",
+   "nome": "grass_tuft",
+   "cor": "#dbb50c",
+   "categoria": "floor",
+   "glifo": "grass_tuft"
+  },
+  {
+   "char": "T",
+   "nome": "grass_tuft2",
+   "cor": "#dbb50c",
+   "categoria": "floor",
+   "glifo": "grass_tuft2"
+  },
+  {
+   "char": "v",
+   "nome": "leaf",
+   "cor": "#dbb50c",
+   "categoria": "floor",
+   "glifo": "leaf"
+  },
+  {
+   "char": "w",
+   "nome": "rocks",
+   "cor": "#dbb50c",
+   "categoria": "floor",
+   "glifo": "rocks"
+  },
+  {
+   "char": "G",
+   "nome": "shadow_left",
+   "cor": "#dbb50c",
+   "categoria": "floor",
+   "glifo": "shadow_left"
+  },
+  {
+   "char": "H",
+   "nome": "shadow_right",
+   "cor": "#dbb50c",
+   "categoria": "floor",
+   "glifo": "shadow_right"
+  },
+  {
+   "char": "O",
+   "nome": "shadow_small",
+   "cor": "#dbb50c",
+   "categoria": "floor",
+   "glifo": "shadow_small"
+  },
+  {
+   "char": "I",
+   "nome": "tall_grass_left",
+   "cor": "#dbb50c",
+   "categoria": "floor",
+   "glifo": "tall_grass_left"
+  },
+  {
+   "char": "J",
+   "nome": "tall_grass_mid",
+   "cor": "#dbb50c",
+   "categoria": "floor",
+   "glifo": "tall_grass_mid"
+  },
+  {
+   "char": "K",
+   "nome": "tall_grass_right",
+   "cor": "#dbb50c",
+   "categoria": "floor",
+   "glifo": "tall_grass_right"
   }
  ],
  "tiposEntidade": [
@@ -250,78 +460,78 @@
   }
  ],
  "dimensaoA": [
-  "                  #########                  ",
-  "                  #.......#                  ",
-  "       ##r###r####r......##                  ",
-  "      #........d..r.....kS#                  ",
-  "     #..##r#######r......##                  ",
-  "   ##..r          ###..####                  ",
-  "   #..#             #..#                     ",
-  "   #..#             #..#  ###########        ",
-  "   #..#  ############..#  #.........#        ",
-  "   #..#  #.............#  #.........#        ",
-  "   #..#  #...........L.#  #.........#        ",
-  "   #..#  #.....k.......#  #.........#        ",
-  "   #..#  #.L...........#  #.........#        ",
-  "   #..#  #.............####.........#        ",
-  "   #..#  #...k............d.........#        ",
-  "   #..#  ##################.........#        ",
-  "   #..#                   ###########        ",
-  "   #..#                                      ",
-  "   #..#                                      ",
-  "   ##.####                                   ",
-  "    #....#                                   ",
-  "    ###..#                                   ",
-  "      #..#          ###########              ",
-  "      #..#          #.........#              ",
-  "      #..#          #.........#              ",
-  "      #..#          #.........#              ",
-  "    ###..###        #.........#              ",
-  "    #......#        ###########              ",
-  "    #......#                                 ",
-  "    #.L....#                                 ",
-  "    #......#                                 ",
-  "    #......#                                 ",
-  "    #......#                                 ",
-  "    ###DD###                                 ",
-  "                                             "
+  "                  312121211                  ",
+  "                  1(s.....2                  ",
+  "       ##r123r3111r)R...w11                  ",
+  "      #eee(ejeedjer)....kS2                  ",
+  "     #eb##r3131313r)..R..31                  ",
+  "   32eer5555555555311..1312                  ",
+  "   1ee35          551.U1   2  1231 3         ",
+  "   2be2   32 12 1 1 3..2  16215464362        ",
+  "   2ee1  344244142411R.1  3.........2        ",
+  "   3ee2  2......O......2  1.....wO..2        ",
+  "   1ee3  1...R.....U.L.2  2.....uw..1        ",
+  "   1ee2  2.....k.......2  1.........3        ",
+  "   2ee3  2.Lw........GH2  2.........2        ",
+  "   2eb1  2U............3123........t1        ",
+  "   1ee3  1..Ok..R..w.....Ud.u......w2        ",
+  "   3e(1  121112112121312121.wt......3        ",
+  "   2be2  6456646646646656611211213121        ",
+  "   2ee2                   44566664656        ",
+  "   1ee2                                      ",
+  "   11e3323                                   ",
+  "    1(ebe2                                   ",
+  "    223ee2                                   ",
+  "      1ee3          13323321323              ",
+  "      2ee1          3.t.....t.2              ",
+  "      1be2          2Tv.GH....3              ",
+  "      1ee1          3.k......2              ",
+  "    233ee331        1.R......w1              ",
+  "    1(eeeeb2        33211213233              ",
+  "    2e&ibee1                                 ",
+  "    3sLheee3                                 ",
+  "    1f.faee1                                 ",
+  "    2.R.abe2                                 ",
+  "    1IJKae(3                                 ",
+  "    123DD131                                 ",
+  "    55555555                                 "
  ],
  "dimensaoB": [
-  "                  #########                  ",
-  "                  #.......#                  ",
-  "         r  #r ####^...L.##                  ",
-  "      #   . . .d^^^^.....S#                  ",
-  "       .  r #  ####^.....##                  ",
-  "       r          ###..####                  ",
-  "                    #..#                      ",
-  "                    #..#   ###########        ",
-  "         ############..#  #.........#        ",
-  "         #...... ......#  #.....  ..#        ",
-  "         #...........L.#  #.....  ..#        ",
-  "         #.............#  #.........#        ",
-  "         #.L.......... #  #.....k...#        ",
-  "         #.............####.........#        ",
-  "         #.  ............... ...... #        ",
-  "         ##################.  ......#        ",
-  "                          #######.###        ",
-  "                                #.#          ",
-  "                                #.#          ",
-  "                            #####.#          ",
-  "                            #.....#          ",
-  "                            #.#####          ",
-  "                    #########.#              ",
-  "                    #.. ......#              ",
-  "                    #.........#              ",
-  "                    #.k....C..#              ",
-  "    ###rr###        #........ #              ",
-  "    #......#        ###########              ",
-  "    #......#                                 ",
-  "    #......#                                 ",
-  "    #......#                                 ",
-  "    #..k...#                                 ",
-  "    #......#                                 ",
-  "    ###DD###                                 ",
-  "                                             "
+  "                  312121211                  ",
+  "                  1.......2                  ",
+  "         r123r3111#^R..Lw11                  ",
+  "      #   . . .d^^^^.....S2                  ",
+  "       .  r3131313#^..R..31                  ",
+  "       r  55555555311..1312                  ",
+  "       5          551.U1   2  1231 3         ",
+  "                    3..2  16215464362#       ",
+  "         311212112111R.1  3.........2        ",
+  "         2...... ......2  1.....  ..2        ",
+  "         1...R.....U.L.2  2.....  ..1        ",
+  "         2.............2  1.........3        ",
+  "         2.Lw......... 2  2.....k...2        ",
+  "         2U............3123.........1        ",
+  "         1.  ...R..w.....U.. ....b. 2        ",
+  "         121112112121312121.  ..ab).3        ",
+  "         645664664664665661121121e121        ",
+  "                          4456666e656        ",
+  "                                3e1          ",
+  "                            21322e2          ",
+  "                            2(jbbj1          ",
+  "                            1e31233          ",
+  "                    133233213e3              ",
+  "                    3(b eeeeee2              ",
+  "                    2beejejee(3              ",
+  "                    3eeeeeeCeb2              ",
+  "    233rr331        1ee(beeee 1              ",
+  "    1......2        33211213233              ",
+  "    2......1                                 ",
+  "    3......3                                 ",
+  "    1......1                                 ",
+  "    2..k...2                                 ",
+  "    1......3                                 ",
+  "    123DD131                                 ",
+  "    55555555                                 "
  ],
  "entidades": [
   {
