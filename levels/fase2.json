@@ -6,20 +6,51 @@
  "altura": 26,
  "tamanhoTile": 16,
  "legenda": {
+  "1": "carved_top1",
+  "2": "carved_top2",
+  "3": "carved_top3",
+  "4": "carved_mid1",
+  "6": "carved_mid3",
+  "7": "carved_base1",
+  "8": "carved_base2",
+  "9": "carved_base3",
   ".": "floor",
   "#": "wall",
   "r": "crack",
   " ": "void",
   "^": "spikes",
   "L": "lamp",
+  "S": "sword",
   "C": "lever",
   "c": "plate",
   "k": "gem",
-  "S": "sword",
   "d": "gate",
-  "o": "open_gate",
-  "D": "final_gate",
-  "~": "open_final_gate"
+  "B": "cliff_base2",
+  "E": "cliff_base3",
+  "M": "cliff_top1",
+  "e": "dirt",
+  "p": "dirt_bottom3",
+  "q": "dirt_bottom4",
+  "m": "dirt_bottom_left",
+  "h": "dirt_left",
+  "i": "dirt_left2",
+  "j": "dirt_marks",
+  "b": "dirt_pebbles",
+  "a": "dirt_top_left",
+  "f": "flower_white",
+  "R": "flower_white2",
+  "u": "flowers_small",
+  "t": "grass_tuft",
+  "v": "leaf",
+  "w": "rocks",
+  "G": "shadow_left",
+  "H": "shadow_right",
+  "y": "sprout",
+  "z": "sprout2",
+  "V": "sprout2_1",
+  "W": "sprout2_2",
+  "!": "sprout_2",
+  "D": "final_gate"
  },
  "blocos": [
   {
@@ -65,6 +96,13 @@
    "glifo": "lamp"
   },
   {
+   "char": "S",
+   "nome": "sword",
+   "cor": "#22d3e6",
+   "categoria": "object",
+   "glifo": "sword"
+  },
+  {
    "char": "C",
    "nome": "lever",
    "cor": "#22d3e6",
@@ -86,13 +124,6 @@
    "glifo": "gem"
   },
   {
-   "char": "S",
-   "nome": "sword",
-   "cor": "#22d3e6",
-   "categoria": "object",
-   "glifo": "sword"
-  },
-  {
    "char": "d",
    "nome": "gate",
    "cor": "#1a7846",
@@ -107,7 +138,239 @@
    "glifo": "open_gate"
   },
   {
+   "char": "1",
+   "nome": "carved_top1",
+   "cor": "#7a4c2c",
+   "categoria": "solid",
+   "glifo": "carved_top1"
+  },
+  {
+   "char": "2",
+   "nome": "carved_top2",
+   "cor": "#7a4c2c",
+   "categoria": "solid",
+   "glifo": "carved_top2"
+  },
+  {
+   "char": "3",
+   "nome": "carved_top3",
+   "cor": "#7a4c2c",
+   "categoria": "solid",
+   "glifo": "carved_top3"
+  },
+  {
+   "char": "4",
+   "nome": "carved_mid1",
+   "cor": "#5a3a22",
+   "categoria": "solid",
+   "glifo": "carved_mid1"
+  },
+  {
+   "char": "6",
+   "nome": "carved_mid3",
+   "cor": "#5a3a22",
+   "categoria": "solid",
+   "glifo": "carved_mid3"
+  },
+  {
+   "char": "7",
+   "nome": "carved_base1",
+   "cor": "#5a3a22",
+   "categoria": "solid",
+   "glifo": "carved_base1"
+  },
+  {
+   "char": "8",
+   "nome": "carved_base2",
+   "cor": "#5a3a22",
+   "categoria": "solid",
+   "glifo": "carved_base2"
+  },
+  {
+   "char": "9",
+   "nome": "carved_base3",
+   "cor": "#5a3a22",
+   "categoria": "solid",
+   "glifo": "carved_base3"
+  },
+  {
+   "char": "B",
+   "nome": "cliff_base2",
+   "cor": "#000000",
+   "categoria": "void",
+   "glifo": "cliff_base2"
+  },
+  {
+   "char": "E",
+   "nome": "cliff_base3",
+   "cor": "#000000",
+   "categoria": "void",
+   "glifo": "cliff_base3"
+  },
+  {
+   "char": "M",
+   "nome": "cliff_top1",
+   "cor": "#000000",
+   "categoria": "void",
+   "glifo": "cliff_top1"
+  },
+  {
+   "char": "a",
+   "nome": "dirt_top_left",
+   "cor": "#dbb50c",
+   "categoria": "floor",
+   "glifo": "dirt_top_left"
+  },
+  {
+   "char": "b",
+   "nome": "dirt_pebbles",
+   "cor": "#dbb50c",
+   "categoria": "floor",
+   "glifo": "dirt_pebbles"
+  },
+  {
+   "char": "e",
+   "nome": "dirt",
+   "cor": "#dbb50c",
+   "categoria": "floor",
+   "glifo": "dirt"
+  },
+  {
+   "char": "h",
+   "nome": "dirt_left",
+   "cor": "#dbb50c",
+   "categoria": "floor",
+   "glifo": "dirt_left"
+  },
+  {
+   "char": "i",
+   "nome": "dirt_left2",
+   "cor": "#dbb50c",
+   "categoria": "floor",
+   "glifo": "dirt_left2"
+  },
+  {
+   "char": "j",
+   "nome": "dirt_marks",
+   "cor": "#dbb50c",
+   "categoria": "floor",
+   "glifo": "dirt_marks"
+  },
+  {
+   "char": "m",
+   "nome": "dirt_bottom_left",
+   "cor": "#dbb50c",
+   "categoria": "floor",
+   "glifo": "dirt_bottom_left"
+  },
+  {
+   "char": "p",
+   "nome": "dirt_bottom3",
+   "cor": "#dbb50c",
+   "categoria": "floor",
+   "glifo": "dirt_bottom3"
+  },
+  {
+   "char": "q",
+   "nome": "dirt_bottom4",
+   "cor": "#dbb50c",
+   "categoria": "floor",
+   "glifo": "dirt_bottom4"
+  },
+  {
+   "char": "f",
+   "nome": "flower_white",
+   "cor": "#dbb50c",
+   "categoria": "floor",
+   "glifo": "flower_white"
+  },
+  {
+   "char": "R",
+   "nome": "flower_white2",
+   "cor": "#dbb50c",
+   "categoria": "floor",
+   "glifo": "flower_white2"
+  },
+  {
+   "char": "u",
+   "nome": "flowers_small",
+   "cor": "#dbb50c",
+   "categoria": "floor",
+   "glifo": "flowers_small"
+  },
+  {
+   "char": "t",
+   "nome": "grass_tuft",
+   "cor": "#dbb50c",
+   "categoria": "floor",
+   "glifo": "grass_tuft"
+  },
+  {
+   "char": "v",
+   "nome": "leaf",
+   "cor": "#dbb50c",
+   "categoria": "floor",
+   "glifo": "leaf"
+  },
+  {
+   "char": "w",
+   "nome": "rocks",
+   "cor": "#dbb50c",
+   "categoria": "floor",
+   "glifo": "rocks"
+  },
+  {
+   "char": "G",
+   "nome": "shadow_left",
+   "cor": "#dbb50c",
+   "categoria": "floor",
+   "glifo": "shadow_left"
+  },
+  {
+   "char": "H",
+   "nome": "shadow_right",
+   "cor": "#dbb50c",
+   "categoria": "floor",
+   "glifo": "shadow_right"
+  },
+  {
+   "char": "y",
+   "nome": "sprout",
+   "cor": "#dbb50c",
+   "categoria": "floor",
+   "glifo": "sprout"
+  },
+  {
+   "char": "z",
+   "nome": "sprout2",
+   "cor": "#dbb50c",
+   "categoria": "floor",
+   "glifo": "sprout2"
+  },
+  {
+   "char": "V",
+   "nome": "sprout2_1",
+   "cor": "#dbb50c",
+   "categoria": "floor",
+   "glifo": "sprout2_1"
+  },
+  {
+   "char": "W",
+   "nome": "sprout2_2",
+   "cor": "#dbb50c",
+   "categoria": "floor",
+   "glifo": "sprout2_2"
+  },
+  {
+   "char": "!",
+   "nome": "sprout_2",
+   "cor": "#dbb50c",
+   "categoria": "floor",
+   "glifo": "sprout_2"
+  },
+  {
    "char": "D",
+   "id": "final_gate",
    "nome": "final_gate",
    "cor": "#2ecc71",
    "categoria": "solid",
@@ -121,194 +384,80 @@
    "glifo": "open_final_gate"
   }
  ],
- "tiposEntidade": [
-  {
-   "tipo": "player",
-   "nome": "Player",
-   "cor": "#ffffff",
-   "forma": "circle",
-   "largura": 1,
-   "altura": 1,
-   "conversa": false
-  },
-  {
-   "tipo": "npc",
-   "nome": "NPC",
-   "cor": "#3478e6",
-   "forma": "circle",
-   "largura": 1,
-   "altura": 1,
-   "conversa": true
-  },
-  {
-   "tipo": "chaser",
-   "nome": "Inimigo perseguidor",
-   "cor": "#8e44ad",
-   "forma": "circle",
-   "largura": 1,
-   "altura": 1,
-   "conversa": false
-  },
-  {
-   "tipo": "patrol",
-   "nome": "Inimigo patrulheiro",
-   "cor": "#8e44ad",
-   "forma": "circle",
-   "largura": 1,
-   "altura": 1,
-   "conversa": false
-  },
-  {
-   "tipo": "charger",
-   "nome": "Investida (linha reta)",
-   "cor": "#8e44ad",
-   "forma": "triangle",
-   "largura": 1,
-   "altura": 1,
-   "conversa": false
-  },
-  {
-   "tipo": "moth",
-   "nome": "Mariposa (voa)",
-   "cor": "#8e44ad",
-   "forma": "diamond",
-   "largura": 1,
-   "altura": 1,
-   "conversa": false
-  },
-  {
-   "tipo": "goblin",
-   "nome": "Goblin",
-   "cor": "#8e44ad",
-   "forma": "circle",
-   "largura": 1,
-   "altura": 1,
-   "conversa": false
-  },
-  {
-   "tipo": "golem",
-   "nome": "Golem",
-   "cor": "#8e44ad",
-   "forma": "square",
-   "largura": 2,
-   "altura": 2,
-   "conversa": false
-  },
-  {
-   "tipo": "boulder",
-   "nome": "Rocha rolante",
-   "cor": "#696c72",
-   "forma": "ring",
-   "largura": 2,
-   "altura": 2,
-   "conversa": false
-  },
-  {
-   "tipo": "platform",
-   "nome": "Plataforma móvel",
-   "cor": "#f0c419",
-   "forma": "rect",
-   "largura": 2,
-   "altura": 2,
-   "conversa": false
-  },
-  {
-   "tipo": "eco",
-   "nome": "Chefe",
-   "cor": "#8e44ad",
-   "forma": "boss",
-   "largura": 1,
-   "altura": 1,
-   "conversa": false
-  }
- ],
  "dimensaoA": [
-  "                                            ",
-  " ########               ################### ",
-  " #..L...#################........##.......# ",
-  " #..............#.......#....L...r........# ",
-  " #S..............................###...k..# ",
-  " #..............#.......#........###......# ",
-  " #......#################........##.......# ",
-  " ########               #..################ ",
-  "                        #.................# ",
-  "                        ################..# ",
-  "                      ##################..# ",
-  "                      #......     ........# ",
-  "         ##############......     ..L.....# ",
-  "         #............#......     ........# ",
-  "         #..L....k....d......     ........# ",
-  "         #............d...................# ",
-  "         #............d......     ........# ",
-  "         #............#......     ..L.....# ",
-  "         #............#......     ........# ",
-  " ##############c########################### ",
-  " #.......######.#######                     ",
-  " #.......d............#                     ",
-  " #.......d............#                     ",
-  " #.......#............#                     ",
-  " #.......##############                     ",
-  " ###DD####                                  "
+  " 3  3 23                 31    121 132 1    ",
+  " 13141241   3  31  32   3442222442244424331 ",
+  " 2......11221214322443312......t.22...abee3 ",
+  " 1.w..t...w.....2..t..!.3.w..L...r..t.ajjj1 ",
+  " 3S......t......1.f..........k...123..hieb1 ",
+  " 1.f.V......W..w2.......2.u.y..u.212...hpq1 ",
+  " 3.t....21311133223123233.....t..13..m....3 ",
+  " 12131322               3..3121211133313311 ",
+  "                        3......w.GH.......1 ",
+  "                       23222323222213113..1 ",
+  "           3 233   32 288888888888888888..1 ",
+  "          2434432234432.t....BEBBB.....u..1 ",
+  "         24847944449742....u.     .vL...w.3 ",
+  "         3...........t2......     .t......1 ",
+  "         3.fL.R..k....d.u....     .u.....t1 ",
+  "         2............d...................1 ",
+  "         2.w...v.z....d......MMMMM.......w1 ",
+  "         2...........t2.f.wu.BBBBBv.L.....1 ",
+  " 211221123.R.......v..3......     ......f.1 ",
+  " 14444444222133c312321222131221123121311211 ",
+  " 2.f....t233223.333223388888888888888888888 ",
+  " 1.......d..f...t..w..1                     ",
+  " 1.z.....d.....W....f.2                     ",
+  " 2.....v.3..w......w..2                     ",
+  " 1.......33132112123112                     ",
+  " 132DD12238888888888888                     "
  ],
  "dimensaoB": [
-  "                                            ",
-  " ########               ################### ",
-  " #..L...#################........##.......# ",
-  " #..............#.......#....L...r........# ",
-  " #..............#.......#........###...k..# ",
-  " #..............#.......#........###......# ",
-  " #......#################........##.......# ",
-  " ########               #..################ ",
-  "                        #......^^^^.......# ",
-  "                        ################..# ",
-  "                      ##################..# ",
-  "                      #......     ........# ",
-  "         ##############......     ..L.....# ",
-  "         #............#......     ........# ",
-  "         #..L.........d......     ........# ",
-  "         #............d......     ....C...# ",
-  "         #............d......     ........# ",
-  "         #..k.........#......     ..L.....# ",
-  "         #............#......     ........# ",
-  " ##############.########################### ",
-  " #.......######.#######                     ",
-  " #.......d............#                     ",
-  " #...k...d^^^^^^^^^^^^#                     ",
-  " #.......#^^^^^^^^^^^^#                     ",
-  " #.......##############                     ",
-  " ###DD####                                  "
+  " 3  3 23                 31    121 132 1    ",
+  " 13141241   3  31  32   3442222442244424331 ",
+  " 2......11221214322443312......t.22.m.abee3 ",
+  " 1.w..t...w.....2..t..!.3.w..L...r..t.ajjj1 ",
+  " 3.......t........f.....1........123.khieb1 ",
+  " 1.f.V......W..w2.......2.u.y..u.266...hpq1 ",
+  " 3.t....21311133223123233.....t..1t..m....3 ",
+  " 12131322               3..3121211133313311 ",
+  "                        3......^^^^.......1 ",
+  "                       23222323222213113..1 ",
+  "           3 233   32 288888888888888888..1 ",
+  "          2434432234432.t....BEBBB.....u..1 ",
+  "         24847944449742....u.     .vL...w.3 ",
+  "         3...........t2......     .t......1 ",
+  "         3.fL.R.......d.u....     .u.....t1 ",
+  "         2............d......     ....C...1 ",
+  "         2.w...v.z....d......     .......w1 ",
+  "         2..k........t2.f.wu.     v.L.....1 ",
+  " 211221123.R.......v..3......     ......f.1 ",
+  " 14444444222133.312321222131221123121311211 ",
+  " 2.f....t233223.333223388888888888888888888 ",
+  " 1...c...d..f...t..w..1                     ",
+  " 1.z.k...d^^^^^W.^^^f^2                     ",
+  " 2.....v.3^^w^^^^^^w^^2                     ",
+  " 1.......33132112123112                     ",
+  " 132DD12238888888888888                     "
  ],
  "entidades": [
   {
-   "uid": "lxdummqi",
    "tipo": "player",
    "nome": "Início",
    "x": 3,
-   "y": 4,
-   "largura": 1,
-   "altura": 1,
-   "rota": [],
-   "soExisteEm": null
+   "y": 4
   },
   {
-   "uid": "abcbux5b",
    "tipo": "chaser",
    "nome": "Stalker 1",
    "x": 21,
-   "y": 4,
-   "largura": 1,
-   "altura": 1,
-   "rota": [],
-   "soExisteEm": null
+   "y": 4
   },
   {
-   "uid": "d4n8spqh",
    "tipo": "patrol",
    "nome": "IôIô",
    "x": 39,
    "y": 8,
-   "largura": 1,
-   "altura": 1,
    "rota": [
     {
      "x": 27,
@@ -319,52 +468,42 @@
      "y": 8
     }
    ],
-   "soExisteEm": null,
    "rotaModo": "idaEVolta"
   },
   {
-   "uid": "rzbioz0k",
    "tipo": "charger",
    "nome": "Charger",
-   "x": 25,
-   "y": 13,
-   "largura": 1,
-   "altura": 1,
-   "rota": [],
-   "soExisteEm": null
+   "x": 32,
+   "y": 2,
+   "rota": [
+    {
+     "x": 32,
+     "y": 2
+    },
+    {
+     "x": 32,
+     "y": 6
+    }
+   ],
+   "rotaModo": "idaEVolta"
   },
   {
-   "uid": "02v71bj1",
    "tipo": "chaser",
    "nome": "Stalker 2",
    "x": 19,
-   "y": 14,
-   "largura": 1,
-   "altura": 1,
-   "rota": [],
-   "soExisteEm": null
+   "y": 14
   },
   {
-   "uid": "waoigebs",
    "tipo": "npc",
    "nome": "NPC",
    "x": 41,
-   "y": 6,
-   "largura": 1,
-   "altura": 1,
-   "rota": [],
-   "soExisteEm": null
+   "y": 6
   },
   {
-   "uid": "4nyf161y",
    "tipo": "npc",
    "nome": "Esqueleto Antigo de um Herói desconhecido.",
    "x": 41,
-   "y": 6,
-   "largura": 1,
-   "altura": 1,
-   "rota": [],
-   "soExisteEm": null
+   "y": 6
   }
  ],
  "objetosInterativos": [
@@ -377,6 +516,15 @@
    "dimensoes": ["A"],
    "alvo": "f2-gate-exit-9-21"
   },
+   {
+    "uid": "f2-plate-5-21",
+    "tipo": "plate",
+    "x": 5,
+    "y": 21,
+    "release_time": 2.5,
+    "dimensoes": ["B"],
+    "alvo": "f2-gate-exit-9-21"
+   },
   {
    "uid": "f2-gate-exit-9-21",
    "tipo": "gate",
@@ -384,8 +532,14 @@
    "glifoAtivado": "open_gate",
    "dimensoes": ["A", "B"],
    "tiles": [
-    { "x": 9, "y": 21 },
-    { "x": 9, "y": 22 }
+    {
+     "x": 9,
+     "y": 21
+    },
+    {
+     "x": 9,
+     "y": 22
+    }
    ]
   },
   {
@@ -403,57 +557,83 @@
    "glifoAtivado": "open_gate",
    "dimensoes": ["A", "B"],
    "tiles": [
-    { "x": 22, "y": 14 },
-    { "x": 22, "y": 15 },
-    { "x": 22, "y": 16 }
+    {
+     "x": 22,
+     "y": 14
+    },
+    {
+     "x": 22,
+     "y": 15
+    },
+    {
+     "x": 22,
+     "y": 16
+    }
    ]
   }
  ],
- "conexoes": [
-  {
-   "x": 4,
-   "y": 25,
-   "alvo": "fase3.json",
-   "chegada": "ponto de início"
-  },
+ "mecanismos": [
   {
    "x": 5,
-   "y": 25,
-   "alvo": "fase3.json",
-   "chegada": "ponto de início"
+   "y": 21,
+   "modo": "segurar",
+   "alvos": [
+    {
+     "x": 9,
+     "y": 22
+    },
+    {
+     "x": 9,
+     "y": 21
+    }
+   ]
+  },
+  {
+   "x": 38,
+   "y": 15,
+   "modo": "alternar",
+   "alvos": [
+    {
+     "x": 22,
+     "y": 15
+    },
+    {
+     "x": 22,
+     "y": 14
+    },
+    {
+     "x": 22,
+     "y": 16
+    }
+   ]
   }
  ],
  "notas": [
   {
-   "uid": "kus61cwx",
    "n": 1,
    "x": 13,
    "y": 4,
    "texto": "O Player não sabe usar a espada ainda. O Perseguidor acorda e corre até você, o único jeito de matar ele é  sufocando ele na parede. "
   },
   {
-   "uid": "u0b08lhc",
    "n": 2,
    "x": 25,
    "y": 7,
    "texto": "Observe o Yoyo (uma criatura sem muita inteligência que fica percorrendo o mesmo caminho, se você chegar muito perto ela te morde). Troque para B para matar ela nos espinhos, caso ela veja os espinhos antes de pisar o path que ela faz se adapta."
   },
   {
-   "uid": "fkc2fxxv",
    "n": 3,
    "x": 37,
    "y": 15,
    "texto": "Do outro lado da ponte há um Charger, um tipo de mob que faz uma investida (somente em linha reta) e continua até bater em uma parede e ficar tonto. Atraia ele para x > 34 até ele bater na parede e depois atraia pro outro lado para ele quebrar o portão com a investida."
   },
   {
-   "uid": "83sfbsk8",
    "n": 4,
    "x": 18,
    "y": 19,
    "texto": "Porta trancada na dimensão B, atraia o Stalker2 até a porta e mate o sufocado. (cuidado com os espinhos que só aparecem na dimensão B)"
   },
   {
-   "uid": "vqklcw6c",
    "n": 5,
    "x": 4,
    "y": 23,
