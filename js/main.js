@@ -35,6 +35,9 @@ let fadeTimer = 0;
 const DEATH_DELAY = 0.8;
 let deathTimer = 0;
 
+//piscada ao trocar de dimensão, -1 = nao ta piscando
+let blinkTimer = -1;
+
 //Configuraçao do MUNDO do jogo (TAMANHO DO MAPA)
 const WORLD = {
     width: 2000,
@@ -98,6 +101,7 @@ function restartGame(levelIndex = LevelManager.currentLevelIndex) {
     SoundManager.swapDimensionMusic(false);
     particles.length = 0;
     deathTimer = 0;
+    blinkTimer = -1;
     loadLevelNumber(levelIndex);
 
     gameState = GAME_STATE.FADING;
@@ -131,6 +135,10 @@ function draw() {
     
     ctx.restore();
     //FIM DO MUNDO (CAMERA VOLTA)
+
+    if (blinkTimer >= 0) {
+        UI.drawBlink(ctx, canvas.width, canvas.height, Math.floor(blinkTimer / BLINK_FRAME_TIME));
+    }
 
     //menu continua aparecendo na 1a metade do fade
     const menuOnScreen = gameState === GAME_STATE.MENU ||
@@ -247,6 +255,11 @@ function gameLoop(timestamp) {
             camera.shakeTimer -= deltaTime;
         }
 
+        if (blinkTimer >= 0) {
+            blinkTimer += deltaTime;
+            if (blinkTimer >= BLINK_FRAME_TIME * BLINK_FRAME_COUNT) blinkTimer = -1;
+        }
+
         //mira e ataque da espada
         if (mouse.screenX >= 0) {
             player.aimAt(mouse.screenX + camera.x, mouse.screenY + camera.y);
@@ -302,6 +315,7 @@ window.addEventListener('keydown', (event) => {
         if (!event.repeat && gameState === GAME_STATE.PLAYING &&
             !player.isDead && player.trySwitchDimension()) {
             isDreamWorld = !isDreamWorld;
+            blinkTimer = 0;
             SoundManager.sfx('blink');
 
             SoundManager.swapDimensionMusic(isDreamWorld);

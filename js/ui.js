@@ -21,6 +21,13 @@ keyEImage.src = 'assets/ui/key_e.png';
 const crystalImage = new Image();
 crystalImage.src = 'assets/tiles/gemCount.png';
 
+//piscada da troca de dimensão: 14 frames de 160x160 lado a lado, branco no transparente
+const blinkImage = new Image();
+blinkImage.src = 'assets/ui/blink.png';
+const BLINK_FRAME_SIZE = 160;
+const BLINK_FRAME_COUNT = 14;
+const BLINK_FRAME_TIME = 0.06; //a piscada toda dura 14 x 0.04 = 0.56s
+
 //true se a imagem terminou de carregar sem erro
 function imageLoaded(img) {
     return img.complete && img.naturalWidth > 0;
@@ -155,6 +162,22 @@ const UI = {
         ctx.fillStyle = '#ffffff';
         ctx.fillText(t1, x, y - lineHeight / 2);
         ctx.fillText(t2, x, y + lineHeight / 2);
+        ctx.restore();
+    },
+
+    //PISCADA animacao fodona
+    drawBlink(ctx, canvasWidth, canvasHeight, frame) {
+        if (!imageLoaded(blinkImage)) return;
+
+        const size = BLINK_FRAME_SIZE * 3; //escala inteira pra nao borrar o pixel
+        ctx.save();
+        ctx.globalAlpha = 1.0;
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(
+            blinkImage,
+            frame * BLINK_FRAME_SIZE, 0, BLINK_FRAME_SIZE, BLINK_FRAME_SIZE,
+            (canvasWidth - size) / 2, (canvasHeight - size) / 2, size, size
+        );
         ctx.restore();
     },
 
