@@ -322,16 +322,8 @@ window.addEventListener('keydown', (event) => {
     if (event.code === 'Space') {
         event.preventDefault(); //impede de rolar a pagina
 
-        if (!event.repeat && gameState === GAME_STATE.PLAYING &&
-            !player.isDead && player.trySwitchDimension()) {
-
-                triggerDimensionSwitch();
-            /*
-            isDreamWorld = !isDreamWorld;
-            blinkTimer = 0;
-            SoundManager.sfx('blink');
-
-            SoundManager.swapDimensionMusic(isDreamWorld);*/
+        if (!event.repeat && configInput === 'space') {
+            triggerDimensionSwitch();
         }
     }
 
