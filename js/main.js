@@ -304,6 +304,16 @@ function togglePause() {
     }
 }
 
+//Trocar de dimensão por input
+function triggerDimensionSwitch() {
+    if (gameState === GAME_STATE.PLAYING && !player.isDead && player.trySwitchDimension()) {
+        isDreamWorld = !isDreamWorld;
+        SoundManager.sfx('blink');
+        blinkTimer = 0;
+        SoundManager.swapDimensionMusic(isDreamWorld);
+    }
+}
+
 //TECLADO ------------------
 //Pause
 window.addEventListener('keydown', (event) => {
@@ -314,11 +324,14 @@ window.addEventListener('keydown', (event) => {
 
         if (!event.repeat && gameState === GAME_STATE.PLAYING &&
             !player.isDead && player.trySwitchDimension()) {
+
+                triggerDimensionSwitch();
+            /*
             isDreamWorld = !isDreamWorld;
             blinkTimer = 0;
             SoundManager.sfx('blink');
 
-            SoundManager.swapDimensionMusic(isDreamWorld);
+            SoundManager.swapDimensionMusic(isDreamWorld);*/
         }
     }
 
@@ -398,9 +411,24 @@ canvas.addEventListener('click', (event) => {
                     fadeTimer = 0;
                     canvas.style.cursor = 'default';
                     SoundManager.startBGM();
+
+                    //Se escolheu PISCAR então abre a câmera e inicia a detecção de piscada
+                    if (configInput === 'blink' && window.WebcamBlink) {
+                        window.WebcamBlink.start();
+                    }
                 },
                 onToggleInput: () => {
                     configInput = configInput === 'space' ? 'blink' : 'space';
+                    if (window.WebcamBlink) {
+                        if (configInput === 'blink') {
+                            //Inicializa e liga a câmera já no menu para não ter atraso qnd dar Play
+                            window.WebcamBlink.init(triggerDimensionSwitch).then(() => {
+                                window.WebcamBlink.start();
+                            });
+                        } else {
+                            window.WebcamBlink.stop();
+                        }
+                    }
                 }
             }
         );
