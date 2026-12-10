@@ -31,7 +31,7 @@ O botão **Options** alterna o texto indicativo entre “Espaço” e “Piscar 
 | | |
 | :---: | :---: |
 | ![Menu](assets/imgs_readme/interact-and-gem.png) | ![Menu](assets/imgs_readme/lever.png) |
-| ![Menu](assets/imgs_readme/attack-enemy.png) | ![Menu](assets/imgs_readme/blue-spikes.png) |
+| ![Menu](assets/imgs_readme/enemy-hit.png) | ![Menu](assets/imgs_readme/enemies.png) |
 
 
 ## Recursos da API Canvas utilizados
